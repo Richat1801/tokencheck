@@ -160,7 +160,14 @@
 <script>
 "use strict";
 var GT = "https://api.geckoterminal.com/api/v2";
-var RPC = "https://api.mainnet-beta.solana.com";
+/* Public Solana RPC endpoints, tried in rotation — if one rate-limits (429)
+   or fails, the next one is used. Only when ALL fail does a check degrade. */
+var RPC_ENDPOINTS = [
+  "https://api.mainnet-beta.solana.com",
+  "https://solana-rpc.publicnode.com",
+  "https://api.mainnet.solana.com"
+];
+var rpcSticky = 0; /* index of the last endpoint that answered */
 var $ = function (id) { return document.getElementById(id); };
 
 /* ---------- formatting ---------- */
@@ -205,25 +212,47 @@ function gtGet(path) {
   });
 }
 var rpcId = 0;
-function rpc(method, params) {
+function rpcOnce(endpoint, method, params) {
   rpcId++;
-  return fetch(RPC, {
+  var ctrl = ("AbortController" in window) ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 15000) : null;
+  return fetch(endpoint, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ jsonrpc: "2.0", id: rpcId, method: method, params: params })
+    body: JSON.stringify({ jsonrpc: "2.0", id: rpcId, method: method, params: params }),
+    signal: ctrl ? ctrl.signal : undefined
   }).then(function (r) {
+    if (timer) clearTimeout(timer);
     if (!r.ok) { var e = new Error("RPC " + r.status); e.status = r.status; throw e; }
     return r.json();
+  }, function (err) {
+    if (timer) clearTimeout(timer);
+    throw err;
   }).then(function (j) {
     if (j.error) { var e2 = new Error(j.error.message || "RPC error"); e2.code = j.error.code; throw e2; }
     return j.result;
   });
 }
+/* Try every endpoint (starting from the last one that worked) before giving up. */
+function rpc(method, params) {
+  var start = rpcSticky;
+  function attempt(k) {
+    var idx = (start + k) % RPC_ENDPOINTS.length;
+    return rpcOnce(RPC_ENDPOINTS[idx], method, params).then(function (res) {
+      rpcSticky = idx;
+      return res;
+    }, function (err) {
+      if (k + 1 >= RPC_ENDPOINTS.length) throw err;
+      return attempt(k + 1);
+    });
+  }
+  return attempt(0);
+}
 function delay(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
 function largestAccountsWithRetry(mint, tries) {
   return rpc("getTokenLargestAccounts", [mint]).catch(function (e) {
     if (tries <= 0) throw e;
-    return delay(2200).then(function () { return largestAccountsWithRetry(mint, tries - 1); });
+    return delay(1800).then(function () { return largestAccountsWithRetry(mint, tries - 1); });
   });
 }
 
