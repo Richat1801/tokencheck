@@ -14,6 +14,30 @@ page anyone can understand.
 
 **Live demo:** https://richat1801.github.io/tokencheck/
 
+## Beyond the score
+
+- **Fresh launches feed** — the home page lists the newest Solana pools
+  (GeckoTerminal `new_pools`) with a *quick-look* badge computed from
+  liquidity + pool age only. It is deliberately labelled "quick look": it is
+  a triage signal, not the full score. Tapping a row runs the full check on
+  that token. If the feed is rate-limited it degrades to an "unavailable"
+  note and the checker keeps working.
+- **Example reports** — one-tap chips run real checks on real tokens: BONK
+  (an established token) and DOGECOIN2, a genuine fresh pump.fun token with
+  ~$1.5K of liquidity, as a live high-risk example.
+- **Shareable reports** — every report has its own link
+  (`?mint=<address>`); opening it re-runs the check automatically. The
+  report view offers **Copy report link** and **Copy summary** (a short
+  plain-text brief: name, score, verdict, top red flags, link).
+- **Preflight summary** — a 2–3 sentence plain-language paragraph at the top
+  of each report, generated from that token's actual check results: the
+  score and strongest point, the main red flags, and one practical takeaway.
+- **Sell-pressure meter** — for the token's main pool, buy vs sell counts
+  over the last hour and last 24 hours as a split bar, with a one-line
+  reading of the flow.
+- **Exit check** — an estimate of what it would cost to get out: the price
+  impact of selling $100 and $1,000, computed from total liquidity.
+
 ## The six checks
 
 | Check | What it looks at | Green | Red |
@@ -43,6 +67,29 @@ If a check cannot be loaded (for example the public Solana RPC rate-limits
 the holder lookup), it is shown as "unavailable" and excluded from the score
 rather than silently treated as safe.
 
+**Sell-pressure rule (the only scoring effect of the flow data):** if sells
+make up more than 75% of the main pool's trades in the last 24 hours — with
+at least 10 trades, so the signal is real and not two wallets trading — the
+score loses **5 points**. The report says so openly when it happens. Below
+that threshold the meter is display-only.
+
+## Exit check model
+
+The exit check treats the token's total liquidity `L` as one balanced
+constant-product pool whose quote side is worth `L/2`. Selling tokens worth
+`S` dollars at spot then moves the price by approximately:
+
+```
+impact(S) ≈ S / (L/2 + S)
+```
+
+So with $800K of liquidity, a $1,000 sell impacts the price by ~0.2%; with
+$1,500 of liquidity, the same sell costs ~57%. This is a deliberately simple
+**estimate, not a quote**: real impact depends on which pool you sell into,
+how liquidity is split across pools, routing, and pool fees, none of which
+the model tries to capture. It exists to answer one question honestly —
+"could I actually get out?" — with the right order of magnitude.
+
 ## How it works / data sources
 
 Preflight is a fully static site — everything runs in the visitor's browser,
@@ -52,6 +99,10 @@ no server, no tracking, nothing is uploaded.
   - Token profile, price and FDV: `GET /networks/solana/tokens/{mint}`
   - Pools, liquidity, 24h volume and buy/sell counts:
     `GET /networks/solana/tokens/{mint}/pools`
+  - Fresh launches feed: `GET /networks/solana/new_pools?include=base_token`
+  - The sell-pressure meter reads the `transactions.h1` / `transactions.h24`
+    buy/sell counts of the token's largest pool, already included in the
+    pools response — no extra calls.
   - GeckoTerminal is CoinGecko's on-chain data product; it is the market-data
     source for four of the six checks.
   - The public API is keyless. Optionally, a user can paste their own free
@@ -87,6 +138,10 @@ Or just open `index.html` in a browser.
   migrated to a new DEX can look younger than it is.
 - **Public RPC rate limits** can occasionally make the holder check
   unavailable; the app retries and then degrades gracefully.
+- **Sell pressure** is measured on the single largest pool only; a token
+  traded across many pools can have a different overall flow.
+- **Exit check** is a rough constant-product estimate (see the model above),
+  not a quote — treat it as an order of magnitude, not a promise.
 - Preflight reads *structural* risks only. It cannot detect every scam
   pattern (e.g. sell taxes in some Token-2022 extensions, social engineering,
   or a team about to abandon a project). A green report is **not** investment

@@ -111,6 +111,54 @@
   .check h3{margin:0;font-size:15.5px}
   .check .val{font-weight:750}
   .check p{margin:4px 0 0;color:var(--muted);font-size:13.5px;line-height:1.55}
+  /* feed */
+  .feed{margin-top:26px}
+  .feed-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .feed-head h2{font-size:19px;margin:0;letter-spacing:-.01em}
+  .feed-sub{color:var(--muted);font-size:12.5px}
+  .feed-refresh{margin-left:auto;background:#f2f7ff;color:var(--blue);padding:6px 14px;
+    font-size:13px;font-weight:650;border:1px solid var(--line);border-radius:999px;box-shadow:none}
+  .feed-refresh:hover{background:#e3efff;border-color:#b9d2f5;filter:none}
+  .feed-list{display:grid;gap:8px}
+  .feed-row{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:11px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;
+    width:100%;box-shadow:0 4px 12px rgba(15,36,64,.05);color:var(--ink);font:inherit;text-align:left}
+  .feed-row:hover{border-color:#b9d2f5;filter:none}
+  .feed-row .fi{min-width:0;flex:1}
+  .feed-row .fn{display:block;font-weight:750;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .feed-row .fm{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+  .badge{flex:0 0 auto;font-size:11.5px;font-weight:750;padding:4px 10px;border-radius:999px;letter-spacing:.02em}
+  .badge.green{background:var(--green-bg);color:var(--green)}
+  .badge.yellow{background:var(--yellow-bg);color:var(--yellow)}
+  .badge.red{background:var(--red-bg);color:var(--red)}
+  .feed-note{background:var(--card);border:1px dashed var(--line);border-radius:14px;
+    padding:14px 16px;color:var(--muted);font-size:13.5px;line-height:1.55}
+  .examples button.risky{background:#fdf0f0;color:var(--red);border-color:#f3c2c2}
+  .examples button.risky:hover{background:#fbe0e0;border-color:#eaa5a5;filter:none}
+  /* summary + share */
+  .summary{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--indigo);
+    border-radius:14px;padding:15px 18px;margin-top:14px;box-shadow:0 5px 16px rgba(15,36,64,.05)}
+  .summary .k{font-size:11.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+  .summary p{margin:6px 0 0;font-size:14.5px;line-height:1.65}
+  .sharebar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:12px}
+  .sharebar button{background:#f2f7ff;color:var(--blue);padding:9px 15px;font-size:13.5px;
+    font-weight:650;border:1px solid var(--line);border-radius:10px;box-shadow:none}
+  .sharebar button:hover{background:#e3efff;border-color:#b9d2f5;filter:none}
+  .copied{color:var(--green);font-size:13px;font-weight:650}
+  /* panels (sell pressure + exit check) */
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:16px 18px;margin-top:10px;box-shadow:0 5px 16px rgba(15,36,64,.06)}
+  .panel h3{margin:0;font-size:15.5px}
+  .panel p{margin:8px 0 0;color:var(--muted);font-size:13.5px;line-height:1.55}
+  .flow-row{margin-top:12px}
+  .flow-row .fl{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--muted);font-weight:650;margin-bottom:5px}
+  .flow-bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--red)}
+  .flow-bar .b{background:var(--green)}
+  .flow-bar .s{background:var(--red)}
+  .exit-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .exit-cell{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 13px}
+  .exit-cell .k{font-size:11.5px;color:var(--muted);font-weight:650;text-transform:uppercase;letter-spacing:.05em}
+  .exit-cell .v{font-size:19px;font-weight:800;margin-top:3px}
   footer{margin-top:34px;color:var(--muted);font-size:12.5px;line-height:1.65;text-align:center;
     border-top:1px solid var(--line);padding-top:18px}
   footer a{color:var(--blue)}
@@ -150,7 +198,8 @@
     <div class="examples">Try:
       <button data-mint="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263">BONK</button>·
       <button data-mint="JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN">JUP</button>·
-      <button data-mint="EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v">USDC</button>
+      <button data-mint="EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v">USDC</button>·
+      <button class="risky" data-mint="2GbXCHGQvYZk2pmpdWVeoHf23PJAAmTLFhvficuWpump">⚠ DOGECOIN2 — a real fresh pump.fun token (high-risk example)</button>
     </div>
     <details class="keybox">
       <summary>Optional: use your own CoinGecko API key (faster limits)</summary>
@@ -160,6 +209,15 @@
       </div>
     </details>
   </div>
+
+  <section class="feed" id="feed">
+    <div class="feed-head">
+      <h2>Fresh launches</h2>
+      <span class="feed-sub">Newest Solana pools from CoinGecko — the badge is a quick look (liquidity + age only), tap a row for the full check</span>
+      <button class="feed-refresh" id="feed-refresh" type="button">Refresh</button>
+    </div>
+    <div id="feed-body"><div class="feed-note">Loading the newest pools…</div></div>
+  </section>
 
   <div class="status" id="status"></div>
   <div class="error hidden" id="error"></div>
@@ -179,6 +237,15 @@
       <div class="verdict-word" id="verdict-word"></div>
       <p id="verdict-sub"></p>
     </div>
+    <div class="summary" id="summary-box">
+      <div class="k">Preflight summary</div>
+      <p id="summary-text"></p>
+    </div>
+    <div class="sharebar">
+      <button id="copy-link" type="button">Copy report link</button>
+      <button id="copy-summary" type="button">Copy summary</button>
+      <span class="copied" id="copied"></span>
+    </div>
     <div class="tokencard">
       <img id="t-logo" alt="" onerror="this.style.visibility='hidden'">
       <div>
@@ -192,6 +259,8 @@
       <div class="stat"><div class="k">24h volume</div><div class="v" id="s-vol">–</div></div>
     </div>
     <div class="checks" id="checks"></div>
+    <div class="panel" id="flow-panel"></div>
+    <div class="panel" id="exit-panel"></div>
   </section>
 
   <footer>
@@ -213,6 +282,7 @@ var RPC_ENDPOINTS = [
   "https://api.mainnet.solana.com"
 ];
 var rpcSticky = 0; /* index of the last endpoint that answered */
+var lastReport = null; /* last rendered report, used by the share buttons */
 var $ = function (id) { return document.getElementById(id); };
 
 /* ---------- formatting ---------- */
@@ -385,6 +455,166 @@ function checkActivity(vol24, buys, sells) {
   return { light: light, title: "Market activity (24h)", value: tx.toLocaleString("en-US") + " trades", text: text, points: p, weight: w };
 }
 
+/* ---------- fresh launches feed ---------- */
+/* The badge is a QUICK LOOK from liquidity + pool age only — not the full score. */
+function quickLook(reserve, createdAt) {
+  var ageMin = (Date.now() - new Date(createdAt).getTime()) / 60000;
+  if (reserve < 1000 || ageMin < 60) return { light: "red", label: "Quick look · risky" };
+  if (reserve < 50000 || ageMin < 60 * 24) return { light: "yellow", label: "Quick look · caution" };
+  return { light: "green", label: "Quick look · steadier" };
+}
+function feedAge(createdAt) {
+  var mins = Math.max(1, Math.round((Date.now() - new Date(createdAt).getTime()) / 60000));
+  if (mins < 60) return mins + " min old";
+  if (mins < 60 * 24) return Math.round(mins / 60) + " h old";
+  return fmtAge(mins / 1440) + " old";
+}
+function loadFeed() {
+  var body = $("feed-body");
+  body.innerHTML = '<div class="feed-note">Loading the newest pools…</div>';
+  gtGet("/networks/solana/new_pools?page=1&include=base_token").then(function (j) {
+    var tokens = {};
+    (j.included || []).forEach(function (t) { tokens[t.id] = t.attributes; });
+    var list = (j.data || []).slice(0, 10);
+    if (!list.length) throw new Error("empty feed");
+    body.innerHTML = '<div class="feed-list">' + list.map(function (p) {
+      var a = p.attributes;
+      var rel = (p.relationships && p.relationships.base_token && p.relationships.base_token.data) || {};
+      var tok = tokens[rel.id] || {};
+      var mint = tok.address || String(rel.id || "").replace("solana_", "");
+      var name = tok.name || String(a.name || "").split(" / ")[0] || "Unknown token";
+      var sym = tok.symbol || "";
+      var reserve = parseFloat(a.reserve_in_usd || 0);
+      var vol = parseFloat((a.volume_usd && a.volume_usd.h24) || 0);
+      var q = quickLook(reserve, a.pool_created_at);
+      var meta = feedAge(a.pool_created_at) + " · Liquidity " + fmtUsd(reserve) +
+        (vol > 0 ? " · 24h volume " + fmtUsd(vol) : "");
+      return '<button type="button" class="feed-row" data-mint="' + esc(mint) + '">' +
+        '<span class="fi"><span class="fn">' + esc(name) +
+        (sym ? ' <span style="color:var(--muted);font-weight:600">$' + esc(sym) + "</span>" : "") +
+        '</span><span class="fm">' + esc(meta) + "</span></span>" +
+        '<span class="badge ' + q.light + '">' + q.label + "</span></button>";
+    }).join("") + "</div>";
+    body.querySelectorAll(".feed-row").forEach(function (r) {
+      r.addEventListener("click", function () {
+        $("mint").value = r.getAttribute("data-mint");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        run();
+      });
+    });
+  }).catch(function () {
+    body.innerHTML = '<div class="feed-note">The fresh-launch feed is unavailable right now ' +
+      "(CoinGecko rate limit or a network hiccup). The checker above still works — try Refresh in a minute.</div>";
+  });
+}
+
+/* ---------- sharing ---------- */
+function reportUrl(m) { return window.location.origin + window.location.pathname + "?mint=" + m; }
+function copyText(text) {
+  function fallback() {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(text).catch(fallback);
+  }
+  fallback();
+  return Promise.resolve();
+}
+function flashCopied(msg) {
+  $("copied").textContent = msg;
+  setTimeout(function () { $("copied").textContent = ""; }, 2200);
+}
+function summaryText() {
+  if (!lastReport) return "";
+  var lines = [];
+  lines.push("Preflight report — " + lastReport.name + (lastReport.sym ? " ($" + lastReport.sym + ")" : ""));
+  lines.push("Score: " + lastReport.score + "/100 · " + lastReport.word);
+  lines.push(lastReport.reds.length ? "Red flags: " + lastReport.reds.join("; ") : "Red flags: none found.");
+  lines.push("Full report: " + reportUrl(lastReport.mint));
+  return lines.join("\n");
+}
+
+/* ---------- sell pressure + exit check + summary ---------- */
+function flowRow(label, tx) {
+  var buys = tx.buys || 0, sells = tx.sells || 0, tot = buys + sells;
+  if (!tot) {
+    return '<div class="flow-row"><div class="fl"><span>' + label + '</span><span>No trades</span></div>' +
+      '<div class="flow-bar"></div></div>';
+  }
+  var bp = Math.round((buys / tot) * 100);
+  return '<div class="flow-row"><div class="fl"><span>' + label + '</span><span>' +
+    buys.toLocaleString("en-US") + " buys · " + sells.toLocaleString("en-US") + " sells (" + bp + "% buys)</span></div>" +
+    '<div class="flow-bar"><div class="b" style="width:' + bp + '%"></div>' +
+    '<div class="s" style="width:' + (100 - bp) + '%"></div></div></div>';
+}
+function flowText(fH24, penalty) {
+  var buys = fH24.buys || 0, sells = fH24.sells || 0, tot = buys + sells;
+  if (!tot) return "No trades were recorded on the main pool in the last 24 hours.";
+  var ss = sells / tot, t;
+  if (ss > 0.75) t = "Sellers dominate: more than 3 of every 4 trades on the main pool in the last day were sells — holders are rushing for the exit.";
+  else if (ss > 0.6) t = "Selling outweighs buying on the main pool over the last day — demand is cooling off.";
+  else if (ss < 0.4) t = "Buyers are in control on the main pool over the last day — demand is currently stronger than the selling.";
+  else t = "Buys and sells on the main pool are roughly balanced over the last day — no one-sided rush in either direction.";
+  if (penalty) t += " The one-sided selling cost this token " + penalty + " points in the score above.";
+  return t;
+}
+/* Constant-product estimate: treat total liquidity as one balanced pool whose
+   quote side is worth half the total; selling $S of tokens then moves the
+   price by S / (L/2 + S). An estimate, not a quote — see README. */
+function impactFor(amount, totalReserve) {
+  if (!totalReserve || totalReserve <= 0) return null;
+  return (amount / (totalReserve / 2 + amount)) * 100;
+}
+function fmtImpact(v) {
+  if (v === null) return "No exit";
+  if (v < 0.05) return "≈ 0%";
+  return "≈ " + (v < 10 ? v.toFixed(1) : String(Math.round(v))) + "%";
+}
+function exitText(i1000) {
+  if (i1000 === null) return "There is no liquidity to sell into — assume you cannot exit at any fair price.";
+  if (i1000 < 1) return "Even a $1,000 sell would barely move the price — exiting a normal position should be easy.";
+  if (i1000 < 5) return "A $1,000 sell would move the price a little — expect some slippage on larger exits.";
+  if (i1000 < 20) return "A $1,000 sell would move the price a lot — you would have to sell in small pieces or accept a much worse price.";
+  return "A $1,000 sell would crash the price — most of a position this size cannot be sold at anywhere near the quoted price.";
+}
+function buildSummary(d) {
+  var s = [];
+  var disp = d.name + (d.sym ? " ($" + d.sym + ")" : "");
+  var strength = null;
+  d.checks.forEach(function (c) { if (!strength && c.light === "green") strength = c; });
+  var s1 = disp + " scores " + d.score + "/100 — " + d.word.toLowerCase();
+  s1 += strength
+    ? ", with " + strength.title.toLowerCase() + " (" + strength.value + ") as its strongest point."
+    : ".";
+  s.push(s1);
+  function label(c) { return c.title.toLowerCase() + " (" + c.value + ")"; }
+  var reds = d.checks.filter(function (c) { return c.light === "red"; });
+  var yels = d.checks.filter(function (c) { return c.light === "yellow"; });
+  if (reds.length) s.push("The main red flags: " + reds.map(label).join(", ") + ".");
+  else if (yels.length) s.push("Nothing is outright red, but watch " + yels.map(label).join(", ") + ".");
+  else s.push("None of the six checks raised a serious warning.");
+  if (d.mintActive || d.freezeActive) {
+    s.push("Because the issuer still holds " +
+      (d.mintActive && d.freezeActive ? "mint and freeze authority" : d.mintActive ? "the mint authority" : "the freeze authority") +
+      ", the rules of this token can change after you buy — treat any position as high risk.");
+  } else if (d.imp1000 !== null && d.imp1000 >= 10) {
+    s.push("Exiting is the hard part: selling even $1,000 would move the price about " + Math.round(d.imp1000) + "%, so getting out could be expensive.");
+  } else if (d.sellShare24 !== null && d.sellShare24 > 0.75) {
+    s.push("Holders are currently heading for the exit — most recent trades are sells, so you would be buying against the flow.");
+  } else if (d.score >= 75) {
+    s.push("On structure alone this looks like a normal, tradable token — still check the project and the team behind it before buying.");
+  } else {
+    s.push("If you buy anyway, keep the position small and re-run this check before adding more.");
+  }
+  return s.join(" ");
+}
+
 /* ---------- main flow ---------- */
 function setStatus(html) { $("status").innerHTML = html; }
 function showError(msg) {
@@ -454,9 +684,12 @@ function render(mint, attr, poolsRes, mintInfo, holderPct) {
   poolsRes.forEach(function (page) { if (page && page.data) pools = pools.concat(page.data); });
 
   var totalReserve = 0, vol24 = 0, buys = 0, sells = 0, oldest = null, oldestStr = "";
+  var mainPool = null, mainReserve = -1;
   pools.forEach(function (p) {
     var a = p.attributes;
-    totalReserve += parseFloat(a.reserve_in_usd || 0);
+    var rv = parseFloat(a.reserve_in_usd || 0);
+    totalReserve += rv;
+    if (rv > mainReserve) { mainReserve = rv; mainPool = p; }
     vol24 += parseFloat((a.volume_usd && a.volume_usd.h24) || 0);
     var t = (a.transactions && a.transactions.h24) || {};
     buys += t.buys || 0; sells += t.sells || 0;
@@ -479,6 +712,18 @@ function render(mint, attr, poolsRes, mintInfo, holderPct) {
   var got = 0, max = 0;
   checks.forEach(function (c) { if (c.points !== null) { got += c.points; max += c.weight; } });
   var score = max ? Math.round((got / max) * 100) : 0;
+  /* Sell-pressure nudge: if sells are more than 75% of the main pool's trades
+     in the last 24h (with at least 10 trades, so it is a real signal and not
+     noise), subtract 5 points. The only scoring effect of the flow data. */
+  var flowTx = mainPool ? (mainPool.attributes.transactions || {}) : {};
+  var fH1 = flowTx.h1 || {}, fH24 = flowTx.h24 || {};
+  var tot24 = (fH24.buys || 0) + (fH24.sells || 0);
+  var sellShare24 = tot24 > 0 ? (fH24.sells || 0) / tot24 : null;
+  var pressurePenalty = 0;
+  if (sellShare24 !== null && sellShare24 > 0.75 && tot24 >= 10) {
+    pressurePenalty = 5;
+    score = Math.max(0, score - pressurePenalty);
+  }
   /* Hard caps: an active mint/freeze authority can never be "relatively safe",
      and under $1K of total liquidity means you effectively cannot exit. */
   if (mintInfo && (mintInfo.mintAuthority || mintInfo.freezeAuthority)) score = Math.min(score, 74);
@@ -517,6 +762,37 @@ function render(mint, attr, poolsRes, mintInfo, holderPct) {
       "<p>" + esc(c.text) + "</p></div></div>";
   }).join("");
 
+  /* Exit check + summary + share state */
+  var imp100 = impactFor(100, totalReserve);
+  var imp1000 = impactFor(1000, totalReserve);
+  $("summary-text").textContent = buildSummary({
+    name: attr.name || "This token", sym: attr.symbol || "", score: score, word: word,
+    checks: checks, imp1000: imp1000, sellShare24: sellShare24,
+    mintActive: !!(mintInfo && mintInfo.mintAuthority),
+    freezeActive: !!(mintInfo && mintInfo.freezeAuthority)
+  });
+  if (mainPool) {
+    $("flow-panel").innerHTML = "<h3>Sell pressure — main pool</h3>" +
+      flowRow("Last hour", fH1) + flowRow("Last 24 hours", fH24) +
+      "<p>" + esc(flowText(fH24, pressurePenalty)) + "</p>";
+  } else {
+    $("flow-panel").innerHTML = "<h3>Sell pressure — main pool</h3>" +
+      "<p>No pool data was found for this token, so there is no trading flow to measure.</p>";
+  }
+  $("exit-panel").innerHTML = "<h3>Exit check — what if you need to sell?</h3>" +
+    '<div class="exit-grid">' +
+    '<div class="exit-cell"><div class="k">Sell $100 now</div><div class="v">' + fmtImpact(imp100) + '</div><div class="k">estimated price impact</div></div>' +
+    '<div class="exit-cell"><div class="k">Sell $1,000 now</div><div class="v">' + fmtImpact(imp1000) + '</div><div class="k">estimated price impact</div></div>' +
+    "</div><p>" + esc(exitText(imp1000)) +
+    " Estimate from total liquidity using a constant-product model — not a quote; real impact depends on the pool and routing.</p>";
+  lastReport = {
+    mint: mint, name: attr.name || "Unknown token", sym: attr.symbol || "",
+    score: score, word: word,
+    reds: checks.filter(function (c) { return c.light === "red"; })
+      .map(function (c) { return c.title + " — " + c.value; })
+  };
+  try { history.replaceState(null, "", "?mint=" + mint); } catch (e) {}
+
   setStatus("");
   $("result").classList.remove("hidden");
   $("result").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -535,6 +811,24 @@ $("savekey").addEventListener("click", function () {
   try { localStorage.setItem("tc_cg_key", $("apikey").value.trim()); } catch (e) {}
   setStatus("API key saved in this browser only.");
 });
+$("copy-link").addEventListener("click", function () {
+  if (!lastReport) return;
+  copyText(reportUrl(lastReport.mint)).then(function () { flashCopied("Link copied ✓"); });
+});
+$("copy-summary").addEventListener("click", function () {
+  if (!lastReport) return;
+  copyText(summaryText()).then(function () { flashCopied("Summary copied ✓"); });
+});
+$("feed-refresh").addEventListener("click", loadFeed);
+loadFeed();
+/* Shareable reports: opening the page with ?mint=<address> runs the check. */
+try {
+  var qm = new URLSearchParams(window.location.search).get("mint");
+  if (qm && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(qm.trim())) {
+    $("mint").value = qm.trim();
+    run();
+  }
+} catch (e) {}
 </script>
 </body>
 </html>
