@@ -366,11 +366,34 @@ function rpc(method, params) {
   return attempt(0);
 }
 function delay(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
-function largestAccountsWithRetry(mint, tries) {
-  return rpc("getTokenLargestAccounts", [mint]).catch(function (e) {
-    if (tries <= 0) throw e;
-    return delay(1800).then(function () { return largestAccountsWithRetry(mint, tries - 1); });
-  });
+/* Holder data is the fragile call: getTokenLargestAccounts is heavy, so most
+   free RPCs refuse it. PublicNode blocks it outright (-32602) and the Solana
+   Foundation endpoints currently refuse browser requests, so the holder check
+   uses its OWN endpoint list — providers verified to accept the method —
+   with one full retry pass after a short backoff before honestly giving up. */
+var HOLDER_RPC_ENDPOINTS = [
+  "https://solana.api.onfinality.io/public",
+  "https://api.mainnet.solana.com",
+  "https://api.mainnet-beta.solana.com"
+];
+function rpcFromList(list, method, params) {
+  function attempt(k) {
+    return rpcOnce(list[k], method, params).then(function (res) {
+      return res;
+    }, function (err) {
+      if (k + 1 >= list.length) throw err;
+      return attempt(k + 1);
+    });
+  }
+  return attempt(0);
+}
+function largestAccountsWithRetry(mint) {
+  return rpcFromList(HOLDER_RPC_ENDPOINTS, "getTokenLargestAccounts", [mint])
+    .catch(function () {
+      return delay(2500).then(function () {
+        return rpcFromList(HOLDER_RPC_ENDPOINTS, "getTokenLargestAccounts", [mint]);
+      });
+    });
 }
 
 /* ---------- checks ---------- */
@@ -430,7 +453,7 @@ function checkFreezeAuthority(auth) {
 function checkHolders(pct) {
   var w = 15, p, light;
   if (pct === null) return { light: "gray", title: "Holder concentration", value: "Unavailable",
-    text: "Holder data could not be loaded (the public Solana RPC is rate-limited right now). This check was skipped — try again in a minute.", points: null, weight: w };
+    text: "Holder data could not be loaded — every public Solana data source we tried is unavailable or rate-limited right now. This check was skipped — try again in a minute.", points: null, weight: w };
   if (pct <= 20) { p = 15; light = "green"; }
   else if (pct <= 35) { p = 10; light = "yellow"; }
   else if (pct <= 50) { p = 5; light = "yellow"; }
@@ -647,15 +670,28 @@ function run() {
     .then(function (r) {
       try {
         var info = r.value.data.parsed.info;
-        return { mintAuthority: info.mintAuthority, freezeAuthority: info.freezeAuthority };
+        /* The mint account itself carries the total supply — kept as a
+           fallback for the holder check when getTokenSupply is refused. */
+        var supplyUi = null;
+        if (info.supply && typeof info.decimals === "number") {
+          var s = Number(info.supply) / Math.pow(10, info.decimals);
+          if (s > 0) supplyUi = s;
+        }
+        return { mintAuthority: info.mintAuthority, freezeAuthority: info.freezeAuthority, supplyUi: supplyUi };
       } catch (e) { return undefined; }
     })
     .catch(function () { return undefined; });
+  var supplyP = rpcFromList(HOLDER_RPC_ENDPOINTS, "getTokenSupply", [mint])
+    .then(function (r) { return (r && r.value && r.value.uiAmount) || null; })
+    .catch(function () { return null; });
   var holdersP = Promise.all([
-    largestAccountsWithRetry(mint, 2),
-    rpc("getTokenSupply", [mint])
+    largestAccountsWithRetry(mint),
+    supplyP,
+    mintInfoP
   ]).then(function (res) {
-    var largest = res[0].value, supply = res[1].value.uiAmount;
+    var largest = res[0].value;
+    var supply = res[1];
+    if (!supply && res[2] && res[2].supplyUi) supply = res[2].supplyUi;
     if (!supply) return null;
     var top10 = 0;
     largest.slice(0, 10).forEach(function (a) { top10 += (a.uiAmount || 0); });

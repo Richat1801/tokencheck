@@ -108,11 +108,36 @@ no server, no tracking, nothing is uploaded.
   - The public API is keyless. Optionally, a user can paste their own free
     CoinGecko demo API key in the app — it is stored only in their browser's
     localStorage and sent as the `x-cg-demo-api-key` header.
-- **Solana blockchain (public JSON-RPC)** — `https://api.mainnet-beta.solana.com`
+- **Solana blockchain (public JSON-RPC)** — several free endpoints, rotated
+  with fallback (see the holder-data note below).
   - `getAccountInfo` (jsonParsed) on the mint account reads the mint and
     freeze authorities directly from the token's on-chain mint record.
   - `getTokenLargestAccounts` + `getTokenSupply` compute the top-10 holder
-    share of total supply.
+    share of total supply. If `getTokenSupply` is refused, the supply is
+    read from the mint account itself (its `supply`/`decimals` fields) —
+    the same on-chain number, so the math is unchanged.
+
+### Holder data: why it has its own endpoint list
+
+`getTokenLargestAccounts` is a heavy call that most free RPC providers
+refuse or throttle hard (verified by direct testing, Dec 2026):
+
+- **PublicNode** blocks it (and `getTokenSupply`) outright: `-32602`,
+  "indexed requests require a personal token".
+- The **Solana Foundation** endpoints (`api.mainnet-beta.solana.com`,
+  `api.mainnet.solana.com`) support the method but currently answer
+  browser requests with `403 Access forbidden`, and rate-limit the method
+  itself (`429`) for everyone else.
+- **OnFinality's** public endpoint accepts the method and is CORS-open,
+  but its free quota is per-IP and can be saturated.
+
+So the holder check rotates through its own list (OnFinality first, then
+the two Foundation endpoints), retries the whole list once after a short
+backoff, and only then degrades to an honest "Unavailable" (excluded from
+the score). No API key is required anywhere. This remains the most fragile
+of the six checks: on a network whose IP is rate-limited by every provider
+at that moment, the row can still show Unavailable — the app says so
+instead of guessing a number.
 
 ## Run it locally
 
@@ -137,7 +162,8 @@ Or just open `index.html` in a browser.
 - **Pool age** is the age of the oldest pool CoinGecko indexes. A token that
   migrated to a new DEX can look younger than it is.
 - **Public RPC rate limits** can occasionally make the holder check
-  unavailable; the app retries and then degrades gracefully.
+  unavailable; the app rotates providers, retries once, and then degrades
+  gracefully (see "Holder data" above).
 - **Sell pressure** is measured on the single largest pool only; a token
   traded across many pools can have a different overall flow.
 - **Exit check** is a rough constant-product estimate (see the model above),
