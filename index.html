@@ -68,6 +68,9 @@
   @keyframes sp{to{transform:rotate(360deg)}}
   .error{background:var(--red-bg);border:1px solid #f3c2c2;color:#7f1d1d;border-radius:12px;
     padding:14px 16px;margin-top:18px;font-size:14.5px;line-height:1.55}
+  .error button{margin-left:10px;padding:6px 14px;font-size:13.5px;font-weight:700;border-radius:999px;
+    border:1px solid #b91c1c;background:#b91c1c;color:#fff;cursor:pointer;vertical-align:baseline}
+  .error button:hover{background:#991b1b}
   .hidden{display:none}
   /* result */
   .verdict{margin-top:22px;border-radius:20px;padding:24px 20px;text-align:center;border:1px solid;
@@ -398,18 +401,69 @@ function esc(s) {
 }
 
 /* ---------- network ---------- */
+function cgKey() {
+  try { return (localStorage.getItem("tc_cg_key") || "").trim(); } catch (e) { return ""; }
+}
 function gtHeaders() {
   var h = { "Accept": "application/json" };
-  var key = "";
-  try { key = localStorage.getItem("tc_cg_key") || ""; } catch (e) {}
+  var key = cgKey();
   if (key) h["x-cg-demo-api-key"] = key;
   return h;
 }
-function gtGet(path) {
-  return fetch(GT + path, { headers: gtHeaders() }).then(function (r) {
+/* With a personal CoinGecko key the calls must go to the keyed CoinGecko
+   API: per CoinGecko's docs a Demo key is used on
+   https://api.coingecko.com/api/v3 with the x-cg-demo-api-key header, and
+   the onchain (GeckoTerminal) endpoints live under /onchain there with a
+   per-key quota. The key header sent to api.geckoterminal.com is silently
+   ignored (verified by curl: a bogus key still returns 200), so keyless
+   calls stay on the public GeckoTerminal host and its shared per-IP quota. */
+function gtBase() {
+  return cgKey() ? "https://api.coingecko.com/api/v3/onchain" : GT;
+}
+/* Short-lived in-memory cache: re-running a check on the same token (or
+   tapping the same feed row again) within a minute reuses the last good
+   response instead of burning more of the shared rate-limit quota. */
+var gtCache = {};
+var GT_CACHE_TTL = 60000;
+function clearGtCache() { gtCache = {}; }
+function gtGetOnce(path) {
+  return fetch(gtBase() + path, { headers: gtHeaders() }).then(function (r) {
     if (!r.ok) { var e = new Error("GT " + r.status); e.status = r.status; throw e; }
     return r.json();
   });
+}
+/* The free GeckoTerminal tier rate-limits per IP (HTTP 429 — documented at
+   ~30 calls/min, and the quota is shared with everyone behind the same
+   carrier/NAT address), while one full check needs three calls. A single
+   429 must not kill a check: retry 429s, 5xx and network failures with
+   growing waits (1.5s → 3s → 6s). Fail fast on 404 and other 4xx — a token
+   CoinGecko doesn't index will still be unindexed six seconds later. If
+   any attempt was rate-limited, the final error is flagged rateLimited so
+   the UI can name the real cause instead of blaming the connection. */
+function gtGet(path, opts) {
+  opts = opts || {};
+  var cacheKey = gtBase() + path;
+  var hit = gtCache[cacheKey];
+  if (hit && Date.now() - hit.t < GT_CACHE_TTL) return Promise.resolve(hit.j);
+  var waits = [1500, 3000, 6000];
+  var sawRateLimit = false;
+  function attempt(n) {
+    return gtGetOnce(path).then(function (j) {
+      gtCache[cacheKey] = { t: Date.now(), j: j };
+      return j;
+    }, function (err) {
+      var status = err && err.status;
+      if (status === 429) sawRateLimit = true;
+      var retryable = status === 429 || !status || status >= 500;
+      if (!retryable || n >= waits.length) {
+        if (sawRateLimit && err) err.rateLimited = true;
+        throw err;
+      }
+      if (opts.onRetry) opts.onRetry(err);
+      return delay(waits[n]).then(function () { return attempt(n + 1); });
+    });
+  }
+  return attempt(0);
 }
 var rpcId = 0;
 function rpcOnce(endpoint, method, params) {
@@ -745,15 +799,26 @@ function showError(msg) {
   e.textContent = msg;
   e.classList.remove("hidden");
 }
+/* Same error box, plus a Try again button that re-runs the current search
+   (single or compare) — used for transient failures like rate limiting. */
+function showErrorRetry(msg) {
+  var e = $("error");
+  e.innerHTML = esc(msg) + ' <button type="button" id="err-retry">Try again</button>';
+  e.classList.remove("hidden");
+  $("err-retry").addEventListener("click", function () { hideError(); submitSearch(); });
+}
 function hideError() { $("error").classList.add("hidden"); }
 
 /* Fetch everything a report needs for one mint. Rejects with the token
-   request's error (err.status set) so callers can show the right message. */
-function fetchData(mint) {
-  var tokenP = gtGet("/networks/solana/tokens/" + mint);
+   request's error (err.status set) so callers can show the right message.
+   onRetry (optional) is forwarded to the market-data fetches so the UI can
+   show a calm "retrying" status while rate-limit backoff runs. */
+function fetchData(mint, onRetry) {
+  var gtOpts = { onRetry: onRetry };
+  var tokenP = gtGet("/networks/solana/tokens/" + mint, gtOpts);
   var poolsP = Promise.all([
-    gtGet("/networks/solana/tokens/" + mint + "/pools?page=1").catch(function () { return { data: [] }; }),
-    gtGet("/networks/solana/tokens/" + mint + "/pools?page=2").catch(function () { return { data: [] }; })
+    gtGet("/networks/solana/tokens/" + mint + "/pools?page=1", gtOpts).catch(function () { return { data: [] }; }),
+    gtGet("/networks/solana/tokens/" + mint + "/pools?page=2", gtOpts).catch(function () { return { data: [] }; })
   ]);
   var mintInfoP = rpc("getAccountInfo", [mint, { encoding: "jsonParsed" }])
     .then(function (r) {
@@ -882,8 +947,14 @@ var compareMode = false;
 
 function errMessage(err) {
   if (err && err.status === 404) return "CoinGecko doesn't index this token yet — it may be too new, not traded anywhere, or the address may be wrong, so it can't be scored.";
-  if (err && err.status === 429) return "CoinGecko's free API is rate-limited right now. Wait about a minute and try again — or add your own free CoinGecko demo key in the option above.";
-  return "Something went wrong while fetching market data. Check your connection and try again.";
+  if (err && (err.status === 429 || err.rateLimited)) return "CoinGecko's free data limit is busy right now — it's a shared per-minute limit that refills quickly, and it's not your connection. Wait about 30 seconds and try again. Adding your own free CoinGecko demo key in the option above gives you your own limit instead of the shared one.";
+  return "Something went wrong while fetching market data — CoinGecko didn't answer properly. Wait a few seconds and try again.";
+}
+/* Calm status line shown while a market-data fetch backs off and retries. */
+function retryStatus(err) {
+  setStatus('<span class="spin"></span>' + (err && err.status === 429
+    ? "CoinGecko is rate-limiting right now — retrying in a few seconds…"
+    : "CoinGecko didn't answer — retrying…"));
 }
 
 function submitSearch() {
@@ -904,13 +975,13 @@ function run() {
   $("go").disabled = true;
   setStatus('<span class="spin"></span>Running preflight check — fetching CoinGecko market data and reading Solana on-chain data…');
 
-  fetchData(mint).then(function (d) {
+  fetchData(mint, retryStatus).then(function (d) {
     paintReport(computeReport(mint, d.attr, d.poolsRes, d.mintInfo, d.holderPct));
   }).catch(function (err) {
     if (err && err.status === 404) {
       showError("We couldn't find this token in CoinGecko's data. It may be too new to be indexed, not traded anywhere yet, or the address may be wrong. The safety checks need market data, so we can't score it yet.");
     } else {
-      showError(errMessage(err));
+      showErrorRetry(errMessage(err));
     }
     setStatus("");
   }).then(function () {
@@ -995,7 +1066,7 @@ function runCompare() {
   $("go").disabled = true;
   setStatus('<span class="spin"></span>Comparing both tokens — fetching CoinGecko market data and reading Solana on-chain data…');
   function settle(m) {
-    return fetchData(m).then(function (d) {
+    return fetchData(m, retryStatus).then(function (d) {
       return { ok: true, rep: computeReport(m, d.attr, d.poolsRes, d.mintInfo, d.holderPct) };
     }, function (err) {
       return { ok: false, mint: m, err: err };
@@ -1217,6 +1288,7 @@ try {
 } catch (e) {}
 $("savekey").addEventListener("click", function () {
   try { localStorage.setItem("tc_cg_key", $("apikey").value.trim()); } catch (e) {}
+  clearGtCache(); /* the key changes the API base and quota — drop cached keyless responses */
   setStatus("API key saved in this browser only.");
 });
 $("copy-link").addEventListener("click", function () {

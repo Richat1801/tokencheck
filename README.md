@@ -122,9 +122,19 @@ no server, no tracking, nothing is uploaded.
     pools response — no extra calls.
   - GeckoTerminal is CoinGecko's on-chain data product; it is the market-data
     source for four of the six checks.
-  - The public API is keyless. Optionally, a user can paste their own free
-    CoinGecko demo API key in the app — it is stored only in their browser's
-    localStorage and sent as the `x-cg-demo-api-key` header.
+  - The public API is keyless, but its free tier rate-limits per IP
+    (HTTP 429, ~30 calls/min — and the quota is shared with everyone
+    behind the same carrier/NAT address, while one full check needs
+    three calls). The app therefore retries 429s, 5xx and network
+    failures with backoff (1.5s → 3s → 6s), caches successful responses
+    in memory for 60 seconds, and — when the limit is truly exhausted —
+    says so plainly instead of blaming the visitor's connection.
+  - Optionally, a user can paste their own free CoinGecko demo API key
+    in the app — it is stored only in their browser's localStorage. With
+    a key present, calls are routed to the keyed CoinGecko API
+    (`https://api.coingecko.com/api/v3/onchain`, `x-cg-demo-api-key`
+    header, per-key quota), because the key header is ignored by the
+    public GeckoTerminal host.
 - **Solana blockchain (public JSON-RPC)** — several free endpoints, rotated
   with fallback (see the holder-data note below).
   - `getAccountInfo` (jsonParsed) on the mint account reads the mint and
