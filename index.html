@@ -175,7 +175,7 @@ function fmtPrice(n) {
   if (n === null || n === undefined || isNaN(n) || n === 0) return "–";
   if (n >= 1) return "$" + n.toLocaleString("en-US", { maximumFractionDigits: 4 });
   if (n >= 0.01) return "$" + n.toFixed(4);
-  var s = n.toPrecision(3);
+  var s = n.toFixed(12).replace(/0+$/, "").replace(/\.$/, "");
   return "$" + s;
 }
 function fmtAge(days) {
@@ -405,8 +405,10 @@ function render(mint, attr, poolsRes, mintInfo, holderPct) {
   var got = 0, max = 0;
   checks.forEach(function (c) { if (c.points !== null) { got += c.points; max += c.weight; } });
   var score = max ? Math.round((got / max) * 100) : 0;
-  /* An active mint or freeze authority can never be "relatively safe". */
+  /* Hard caps: an active mint/freeze authority can never be "relatively safe",
+     and under $1K of total liquidity means you effectively cannot exit. */
   if (mintInfo && (mintInfo.mintAuthority || mintInfo.freezeAuthority)) score = Math.min(score, 74);
+  if (totalReserve < 1000) score = Math.min(score, 44);
 
   var level = score >= 75 ? "green" : score >= 45 ? "yellow" : "red";
   var word = score >= 75 ? "RELATIVELY SAFE" : score >= 45 ? "CAUTION" : "HIGH RISK";

@@ -31,9 +31,11 @@ explanation written for non-technical users.
 
 Each check carries a weight (liquidity 25, mint authority 20, pool age 15,
 freeze authority 15, holder concentration 15, market activity 10). The score
-is the weighted percentage of points earned. One hard rule: if the mint or
-freeze authority is still active, the score is capped at 74 — a token whose
-issuer can print or freeze can never be labelled "relatively safe".
+is the weighted percentage of points earned. Two hard caps apply: if the mint
+or freeze authority is still active, the score is capped at 74 — a token whose
+issuer can print or freeze can never be labelled "relatively safe" — and if
+total liquidity is under $1,000, the score is capped at 44, because with that
+little liquidity there is effectively no exit.
 
 Verdicts: **75–100 RELATIVELY SAFE · 45–74 CAUTION · 0–44 HIGH RISK**.
 If a check cannot be loaded (for example the public Solana RPC rate-limits
