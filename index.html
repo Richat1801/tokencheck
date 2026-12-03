@@ -3,12 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TokenCheck — Check a Solana token before you swap</title>
-<meta name="description" content="Free pre-swap safety check for Solana tokens: liquidity, pool age, mint & freeze authority, holder concentration and market activity. Data by CoinGecko (GeckoTerminal).">
+<title>Preflight — Check the token before you swap</title>
+<meta name="description" content="Preflight is a free pre-swap safety check for Solana tokens: liquidity, pool age, mint & freeze authority, holder concentration and market activity. Data by CoinGecko (GeckoTerminal).">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%234f46e5'/%3E%3Cstop offset='1' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='48' height='48' rx='11' fill='url(%23g)'/%3E%3Cpath d='M24 8.5l11.5 4v8.1c0 7.4-4.8 13.5-11.5 16.4C17.3 34.1 12.5 28 12.5 20.6v-8.1L24 8.5z' fill='white'/%3E%3Cpath d='M18 24.4l4.2 4.2 8-9.2' stroke='%234f46e5' stroke-width='3.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
   :root{
-    --blue:#2563eb; --blue-dark:#1d4ed8; --ink:#0f2440; --muted:#5b718c;
-    --bg:#f4f7fb; --card:#ffffff; --line:#dbe5f2;
+    --blue:#2563eb; --blue-dark:#1d4ed8; --indigo:#4f46e5; --cyan:#06b6d4;
+    --ink:#0b1f3a; --muted:#5b718c;
+    --bg:#f5f8fc; --card:#ffffff; --line:#dbe5f2;
     --green:#16a34a; --green-bg:#e8f7ee;
     --yellow:#d97706; --yellow-bg:#fdf3e0;
     --red:#dc2626; --red-bg:#fdecec;
@@ -17,28 +19,43 @@
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);
     font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}
-  .wrap{max-width:760px;margin:0 auto;padding:28px 16px 48px}
-  header{text-align:center;padding:18px 0 8px}
-  .mark{width:54px;height:54px;margin:0 auto 10px;border-radius:16px;background:var(--blue);
-    color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;
-    box-shadow:0 8px 20px rgba(37,99,235,.28)}
-  h1{font-size:30px;margin:0;letter-spacing:-.02em}
-  h1 span{color:var(--blue)}
-  .tag{color:var(--muted);margin:8px auto 0;max-width:520px;line-height:1.55;font-size:15px}
-  .search{background:var(--card);border:1px solid var(--line);border-radius:16px;
-    padding:14px;margin-top:22px;box-shadow:0 4px 18px rgba(15,36,64,.05)}
+  .wrap{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+  .hero{position:relative;overflow:hidden;text-align:center;color:#fff;
+    background:linear-gradient(140deg,#071a33 0%,#0c2c57 52%,#155e9c 135%);
+    border-radius:24px;padding:38px 22px 54px;margin-top:4px;
+    box-shadow:0 20px 44px rgba(7,26,51,.28)}
+  .hero::before{content:"";position:absolute;top:-90px;right:-70px;width:280px;height:280px;
+    border-radius:50%;background:radial-gradient(circle,rgba(6,182,212,.32),transparent 65%)}
+  .hero::after{content:"";position:absolute;bottom:-130px;left:-60px;width:260px;height:260px;
+    border-radius:50%;background:radial-gradient(circle,rgba(79,70,229,.32),transparent 65%)}
+  .hero>*{position:relative;z-index:1}
+  .mark{width:66px;height:66px;margin:0 auto 14px;border-radius:19px;
+    background:linear-gradient(135deg,var(--indigo),var(--cyan));
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 12px 26px rgba(6,182,212,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+  .mark svg{width:38px;height:38px;display:block}
+  h1{font-size:42px;margin:0;letter-spacing:-.03em;font-weight:800;color:#fff}
+  .tagline{margin:9px 0 0;font-size:17.5px;font-weight:650;color:#d7e7ff;letter-spacing:.01em}
+  .tag{color:#a9c2e4;margin:10px auto 0;max-width:520px;line-height:1.55;font-size:14.5px}
+  .search{background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:16px;margin-top:-24px;position:relative;z-index:2;
+    box-shadow:0 14px 34px rgba(15,36,64,.12)}
   .search label{font-size:13px;font-weight:650;color:var(--muted);display:block;margin-bottom:8px}
   .row{display:flex;gap:10px}
   input[type=text]{flex:1;min-width:0;padding:13px 14px;border:1.5px solid var(--line);
     border-radius:11px;font-size:15px;font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--ink)}
-  input[type=text]:focus{outline:none;border-color:var(--blue)}
-  button{padding:13px 20px;border:0;border-radius:11px;background:var(--blue);color:#fff;
-    font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap}
-  button:hover{background:var(--blue-dark)}
+  input[type=text]:focus{outline:none;border-color:var(--blue);
+    box-shadow:0 0 0 3px rgba(37,99,235,.16)}
+  button{padding:13px 20px;border:0;border-radius:11px;color:#fff;
+    background:linear-gradient(135deg,var(--indigo),var(--blue));
+    font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap;
+    box-shadow:0 6px 16px rgba(37,99,235,.25)}
+  button:hover{filter:brightness(1.08)}
   button:disabled{opacity:.55;cursor:wait}
   .examples{margin-top:11px;font-size:13px;color:var(--muted)}
-  .examples button{background:none;color:var(--blue);padding:2px 6px;font-size:13px;font-weight:600}
-  .examples button:hover{text-decoration:underline;background:none}
+  .examples button{background:#f2f7ff;color:var(--blue);padding:4px 13px;font-size:13px;
+    font-weight:650;border:1px solid var(--line);border-radius:999px;margin:0 2px;box-shadow:none}
+  .examples button:hover{background:#e3efff;border-color:#b9d2f5;filter:none}
   details.keybox{margin-top:12px;font-size:13px;color:var(--muted)}
   details.keybox summary{cursor:pointer;font-weight:600}
   details.keybox .row{margin-top:8px}
@@ -53,55 +70,74 @@
     padding:14px 16px;margin-top:18px;font-size:14.5px;line-height:1.55}
   .hidden{display:none}
   /* result */
-  .verdict{margin-top:22px;border-radius:16px;padding:20px;text-align:center;border:1px solid}
+  .verdict{margin-top:22px;border-radius:20px;padding:24px 20px;text-align:center;border:1px solid;
+    box-shadow:0 12px 30px rgba(15,36,64,.08)}
   .verdict.green{background:var(--green-bg);border-color:#bfe6cc}
   .verdict.yellow{background:var(--yellow-bg);border-color:#f0dcae}
   .verdict.red{background:var(--red-bg);border-color:#f3c2c2}
-  .score{font-size:52px;font-weight:800;line-height:1;letter-spacing:-.02em}
-  .score small{font-size:20px;color:var(--muted);font-weight:600}
+  .ringwrap{position:relative;width:150px;height:150px;margin:2px auto 6px}
+  .ring{width:150px;height:150px;display:block;transform:rotate(-90deg)}
+  .ring circle{fill:none;stroke-width:11;stroke-linecap:round}
+  .ring-bg{stroke:rgba(15,36,64,.09)}
+  .ring-fg{stroke:var(--green);stroke-dasharray:377;stroke-dashoffset:377;
+    transition:stroke-dashoffset .9s cubic-bezier(.22,.8,.3,1),stroke .3s}
+  .ring-center{position:absolute;inset:0;display:flex;flex-direction:column;
+    align-items:center;justify-content:center}
+  .score{font-size:47px;font-weight:800;line-height:1;letter-spacing:-.02em}
+  .score-of{font-size:13px;color:var(--muted);font-weight:650;margin-top:3px}
   .verdict-word{font-size:19px;font-weight:800;margin-top:6px;letter-spacing:.04em}
   .verdict.green .verdict-word{color:var(--green)} .verdict.yellow .verdict-word{color:var(--yellow)}
   .verdict.red .verdict-word{color:var(--red)}
   .verdict p{margin:6px 0 0;color:var(--muted);font-size:14px}
   .tokencard{background:var(--card);border:1px solid var(--line);border-radius:16px;
-    padding:16px 18px;margin-top:16px;display:flex;gap:14px;align-items:center}
+    padding:16px 18px;margin-top:16px;display:flex;gap:14px;align-items:center;
+    box-shadow:0 5px 16px rgba(15,36,64,.05)}
   .tokencard img{width:48px;height:48px;border-radius:50%;background:var(--gray-bg)}
   .tokencard .nm{font-size:18px;font-weight:750}
   .tokencard .sym{color:var(--muted);font-weight:600;font-size:14px}
   .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
-  .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px;
+    box-shadow:0 4px 12px rgba(15,36,64,.04)}
   .stat .k{font-size:11.5px;color:var(--muted);font-weight:650;text-transform:uppercase;letter-spacing:.05em}
   .stat .v{font-size:16.5px;font-weight:750;margin-top:3px;word-break:break-word}
   .checks{margin-top:16px;display:grid;gap:10px}
-  .check{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;
-    display:flex;gap:13px;align-items:flex-start}
+  .check{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;
+    display:flex;gap:13px;align-items:flex-start;box-shadow:0 5px 16px rgba(15,36,64,.06)}
   .dot{flex:0 0 auto;width:15px;height:15px;border-radius:50%;margin-top:3px}
-  .dot.green{background:var(--green);box-shadow:0 0 0 4px var(--green-bg)}
-  .dot.yellow{background:var(--yellow);box-shadow:0 0 0 4px var(--yellow-bg)}
-  .dot.red{background:var(--red);box-shadow:0 0 0 4px var(--red-bg)}
+  .dot.green{background:var(--green);box-shadow:0 0 0 4px var(--green-bg),0 0 12px rgba(22,163,74,.55)}
+  .dot.yellow{background:var(--yellow);box-shadow:0 0 0 4px var(--yellow-bg),0 0 12px rgba(217,119,6,.5)}
+  .dot.red{background:var(--red);box-shadow:0 0 0 4px var(--red-bg),0 0 12px rgba(220,38,38,.5)}
   .dot.gray{background:var(--gray);box-shadow:0 0 0 4px var(--gray-bg)}
   .check h3{margin:0;font-size:15.5px}
   .check .val{font-weight:750}
   .check p{margin:4px 0 0;color:var(--muted);font-size:13.5px;line-height:1.55}
-  footer{margin-top:30px;color:var(--muted);font-size:12.5px;line-height:1.65;text-align:center}
+  footer{margin-top:34px;color:var(--muted);font-size:12.5px;line-height:1.65;text-align:center;
+    border-top:1px solid var(--line);padding-top:18px}
   footer a{color:var(--blue)}
   @media (max-width:560px){
     .row{flex-direction:column}
     .row button{width:100%}
     .stats{grid-template-columns:repeat(2,1fr)}
-    h1{font-size:26px}
-    .score{font-size:44px}
+    .hero{padding:30px 18px 50px}
+    h1{font-size:34px}
+    .score{font-size:41px}
+    .ringwrap,.ring{width:132px;height:132px}
   }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <div class="mark">✓</div>
-    <h1>Token<span>Check</span></h1>
-    <p class="tag">Before you swap, check the token. Paste a Solana token mint address and get a
-      plain-language safety report — liquidity, pool age, mint &amp; freeze authority,
-      holder concentration and real market activity.</p>
+  <header class="hero">
+    <div class="mark">
+      <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <path d="M24 5.5 38.5 10.6v10.2c0 9.3-6 17-14.5 20.7C15.5 37.8 9.5 30.1 9.5 20.8V10.6L24 5.5z" fill="#fff"/>
+        <path d="M17.2 24.2l4.8 4.8 9.2-10.6" stroke="#4f46e5" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <h1>Preflight</h1>
+    <p class="tagline">Check the token before you swap.</p>
+    <p class="tag">Paste a Solana token mint address and get a plain-language safety report —
+      liquidity, pool age, mint &amp; freeze authority, holder concentration and real market activity.</p>
   </header>
 
   <div class="search">
@@ -109,7 +145,7 @@
     <div class="row">
       <input type="text" id="mint" placeholder="e.g. DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
         autocomplete="off" autocapitalize="off" spellcheck="false">
-      <button id="go">Check token</button>
+      <button id="go">Run preflight check</button>
     </div>
     <div class="examples">Try:
       <button data-mint="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263">BONK</button>·
@@ -130,7 +166,16 @@
 
   <section id="result" class="hidden">
     <div class="verdict" id="verdict">
-      <div class="score"><span id="score-num">–</span><small> / 100</small></div>
+      <div class="ringwrap">
+        <svg class="ring" viewBox="0 0 140 140" aria-hidden="true">
+          <circle class="ring-bg" cx="70" cy="70" r="60"></circle>
+          <circle class="ring-fg" id="score-ring" cx="70" cy="70" r="60"></circle>
+        </svg>
+        <div class="ring-center">
+          <div class="score"><span id="score-num">–</span></div>
+          <div class="score-of">out of 100</div>
+        </div>
+      </div>
       <div class="verdict-word" id="verdict-word"></div>
       <p id="verdict-sub"></p>
     </div>
@@ -152,7 +197,7 @@
   <footer>
     Market &amp; pool data by <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a>
     via the GeckoTerminal API · Mint &amp; holder data from the Solana blockchain (public RPC).<br>
-    TokenCheck is an information tool, not financial advice. Data can lag behind the chain —
+    Preflight is an information tool, not financial advice. Data can lag behind the chain —
     a green report is never a guarantee. Always do your own research.
   </footer>
 </div>
@@ -359,7 +404,7 @@ function run() {
     return;
   }
   $("go").disabled = true;
-  setStatus('<span class="spin"></span>Checking token — fetching CoinGecko market data and reading Solana on-chain data…');
+  setStatus('<span class="spin"></span>Running preflight check — fetching CoinGecko market data and reading Solana on-chain data…');
 
   var tokenP = gtGet("/networks/solana/tokens/" + mint);
   var poolsP = Promise.all([
@@ -460,6 +505,9 @@ function render(mint, attr, poolsRes, mintInfo, holderPct) {
   var v = $("verdict");
   v.className = "verdict " + level;
   $("score-num").textContent = score;
+  var ringEl = $("score-ring");
+  ringEl.style.stroke = level === "green" ? "#16a34a" : level === "yellow" ? "#d97706" : "#dc2626";
+  ringEl.style.strokeDashoffset = String(377 * (1 - score / 100));
   $("verdict-word").textContent = word;
   $("verdict-sub").textContent = sub;
 

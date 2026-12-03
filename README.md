@@ -1,14 +1,15 @@
-# TokenCheck — check a Solana token before you swap
+# Preflight — check the token before you swap
 
-TokenCheck is a free, single-page web app that gives any Solana token a
-plain-language safety report **before** you swap into it. Paste a token mint
-address and TokenCheck runs six checks and turns them into a 0–100 score with a
+Preflight is a free, single-page web app that gives any Solana token a
+plain-language safety report **before** you swap into it — the same idea as a
+pilot's pre-flight checks before takeoff. Paste a token mint address and
+Preflight runs six checks and turns them into a 0–100 score with a
 simple verdict: **RELATIVELY SAFE**, **CAUTION**, or **HIGH RISK**.
 
 Built for the CoinGecko "Long Tail" hackathon (Superteam Earn, Consumer track).
 The idea comes from real behaviour: everyday traders on Solana lose money to
 tokens with no liquidity, active mint authorities, or three wallets holding the
-whole supply. TokenCheck puts the checks a careful trader would run into one
+whole supply. Preflight puts the checks a careful trader would run into one
 page anyone can understand.
 
 **Live demo:** https://richat1801.github.io/tokencheck/
@@ -44,7 +45,7 @@ rather than silently treated as safe.
 
 ## How it works / data sources
 
-TokenCheck is a fully static site — everything runs in the visitor's browser,
+Preflight is a fully static site — everything runs in the visitor's browser,
 no server, no tracking, nothing is uploaded.
 
 - **CoinGecko (GeckoTerminal API)** — `https://api.geckoterminal.com/api/v2`
@@ -86,7 +87,7 @@ Or just open `index.html` in a browser.
   migrated to a new DEX can look younger than it is.
 - **Public RPC rate limits** can occasionally make the holder check
   unavailable; the app retries and then degrades gracefully.
-- TokenCheck reads *structural* risks only. It cannot detect every scam
+- Preflight reads *structural* risks only. It cannot detect every scam
   pattern (e.g. sell taxes in some Token-2022 extensions, social engineering,
   or a team about to abandon a project). A green report is **not** investment
   advice and never a guarantee.
