@@ -16,12 +16,29 @@ page anyone can understand.
 
 ## Beyond the score
 
-- **Fresh launches feed** — the home page lists the newest Solana pools
+- **Launch radar** — the home page lists the newest Solana pools
   (GeckoTerminal `new_pools`) with a *quick-look* badge computed from
   liquidity + pool age only. It is deliberately labelled "quick look": it is
-  a triage signal, not the full score. Tapping a row runs the full check on
-  that token. If the feed is rate-limited it degrades to an "unavailable"
-  note and the checker keeps working.
+  a triage signal, not the full score. A **trap strip** above the list
+  counts how many of the newest pools are quick-look risky *and* were
+  created within the last hour ("⚠ 6 of the 10 newest tokens look like
+  traps"), and every row is tinted by its quick-look light — red-tinted for
+  risky, green-tinted for steadier — so the feed reads as a risk radar at a
+  glance. Tapping a row runs the full check on that token. If the feed is
+  rate-limited it degrades to an "unavailable" note and the checker keeps
+  working.
+- **Compare mode** — a "Compare with another token" toggle adds a second
+  mint box (with its own one-tap examples). Both tokens run through the
+  exact same check pipeline and render side by side: score rings, verdicts,
+  and the six checks aligned row by row, with the stronger side of each row
+  subtly highlighted ("▲ BETTER"). On phones the two cards stack. If one
+  token fails to load, its side shows the error and the other side still
+  renders in full.
+- **Share card** — every report can be downloaded as a tidy PNG card
+  (1200×630, drawn on a `<canvas>` entirely client-side): token name and
+  symbol, a score ring in the verdict colour, the verdict word, the top two
+  red flags (or "No red flags found"), and the Preflight wordmark and URL —
+  ready to drop into a chat or a post.
 - **Example reports** — one-tap chips run real checks on real tokens: BONK
   (an established token) and DOGECOIN2, a genuine fresh pump.fun token with
   ~$1.5K of liquidity, as a live high-risk example.
@@ -173,8 +190,18 @@ Or just open `index.html` in a browser.
   or a team about to abandon a project). A green report is **not** investment
   advice and never a guarantee.
 
+## Design
+
+A deep-navy / indigo / cyan brand family with the green / yellow / red risk
+colours used as working accents throughout — gradient hero and share card,
+a navy footer band, tinted report and radar zones, risk-coloured left
+borders on every check row, and tinted feed rows — so the page stays
+visually rich all the way to the bottom, especially on mobile.
+
 ## Tech
 
 One HTML file with inline CSS and vanilla JavaScript. No frameworks, no build
 step, no external assets or fonts — it loads fast on a phone, which is where
-most of its users will open it.
+most of its users will open it. The single-check and compare flows share one
+data pipeline (`fetchData` → `computeReport` → paint), so a fix or a new
+check lands in both at once.

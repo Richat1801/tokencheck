@@ -72,9 +72,14 @@
   /* result */
   .verdict{margin-top:22px;border-radius:20px;padding:24px 20px;text-align:center;border:1px solid;
     box-shadow:0 12px 30px rgba(15,36,64,.08)}
-  .verdict.green{background:var(--green-bg);border-color:#bfe6cc}
-  .verdict.yellow{background:var(--yellow-bg);border-color:#f0dcae}
-  .verdict.red{background:var(--red-bg);border-color:#f3c2c2}
+  .verdict.green{background:var(--green-bg);border-color:#bfe6cc;box-shadow:0 16px 40px rgba(22,163,74,.22)}
+  .verdict.yellow{background:var(--yellow-bg);border-color:#f0dcae;box-shadow:0 16px 40px rgba(217,119,6,.20)}
+  .verdict.red{background:var(--red-bg);border-color:#f3c2c2;box-shadow:0 16px 40px rgba(220,38,38,.20)}
+  /* report zone: soft tinted backdrop so the report doesn't sit on flat white */
+  #result{background:linear-gradient(165deg,#e8f0fe 0%,#f3f8ff 55%,#e9fbfc 100%);
+    border:1px solid var(--line);border-radius:24px;padding:2px 14px 16px;margin-top:24px;
+    box-shadow:0 10px 26px rgba(15,36,64,.05)}
+  #result .verdict{margin-top:14px}
   .ringwrap{position:relative;width:150px;height:150px;margin:2px auto 6px}
   .ring{width:150px;height:150px;display:block;transform:rotate(-90deg)}
   .ring circle{fill:none;stroke-width:11;stroke-linecap:round}
@@ -96,9 +101,9 @@
   .tokencard .nm{font-size:18px;font-weight:750}
   .tokencard .sym{color:var(--muted);font-weight:600;font-size:14px}
   .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
-  .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px;
+  .stat{background:linear-gradient(180deg,#ffffff,#edf3ff);border:1px solid var(--line);border-radius:12px;padding:11px 13px;
     box-shadow:0 4px 12px rgba(15,36,64,.04)}
-  .stat .k{font-size:11.5px;color:var(--muted);font-weight:650;text-transform:uppercase;letter-spacing:.05em}
+  .stat .k{font-size:11.5px;color:var(--indigo);font-weight:650;text-transform:uppercase;letter-spacing:.05em}
   .stat .v{font-size:16.5px;font-weight:750;margin-top:3px;word-break:break-word}
   .checks{margin-top:16px;display:grid;gap:10px}
   .check{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;
@@ -108,20 +113,34 @@
   .dot.yellow{background:var(--yellow);box-shadow:0 0 0 4px var(--yellow-bg),0 0 12px rgba(217,119,6,.5)}
   .dot.red{background:var(--red);box-shadow:0 0 0 4px var(--red-bg),0 0 12px rgba(220,38,38,.5)}
   .dot.gray{background:var(--gray);box-shadow:0 0 0 4px var(--gray-bg)}
+  .check.lc-green{border-left:5px solid var(--green)}
+  .check.lc-yellow{border-left:5px solid var(--yellow)}
+  .check.lc-red{border-left:5px solid var(--red)}
+  .check.lc-gray{border-left:5px solid var(--gray)}
   .check h3{margin:0;font-size:15.5px}
   .check .val{font-weight:750}
   .check p{margin:4px 0 0;color:var(--muted);font-size:13.5px;line-height:1.55}
-  /* feed */
-  .feed{margin-top:26px}
+  /* feed / radar */
+  .feed{margin-top:26px;background:linear-gradient(180deg,#e9f1fd,#f4f9ff);
+    border:1px solid var(--line);border-radius:20px;padding:16px 14px 14px;
+    box-shadow:0 8px 22px rgba(15,36,64,.05)}
   .feed-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-  .feed-head h2{font-size:19px;margin:0;letter-spacing:-.01em}
+  .feed-head h2{font-size:19px;margin:0;letter-spacing:-.01em;position:relative;padding-left:13px}
+  .feed-head h2::before{content:"";position:absolute;left:0;top:3px;bottom:3px;width:5px;
+    border-radius:3px;background:linear-gradient(180deg,var(--indigo),var(--cyan))}
+  .trap-strip{background:#fdf0f0;border:1px solid #f3c2c2;border-left:5px solid var(--red);
+    border-radius:12px;padding:11px 14px;font-size:13.5px;line-height:1.55;color:#7f1d1d;margin-bottom:10px}
+  .trap-strip.ok{background:var(--green-bg);border-color:#bfe6cc;border-left-color:var(--green);color:#14532d}
+  .feed-row.tint-red{background:#fdf4f4;border-left:5px solid var(--red)}
+  .feed-row.tint-yellow{background:#fdfaf0;border-left:5px solid var(--yellow)}
+  .feed-row.tint-green{background:#f2faf4;border-left:5px solid var(--green)}
   .feed-sub{color:var(--muted);font-size:12.5px}
   .feed-refresh{margin-left:auto;background:#f2f7ff;color:var(--blue);padding:6px 14px;
     font-size:13px;font-weight:650;border:1px solid var(--line);border-radius:999px;box-shadow:none}
   .feed-refresh:hover{background:#e3efff;border-color:#b9d2f5;filter:none}
-  .feed-list{display:grid;gap:8px}
+  .feed-list{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
   .feed-row{background:var(--card);border:1px solid var(--line);border-radius:14px;
-    padding:11px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;
+    padding:11px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;min-width:0;overflow:hidden;
     width:100%;max-width:100%;white-space:normal;box-shadow:0 4px 12px rgba(15,36,64,.05);color:var(--ink);font:inherit;text-align:left}
   .feed-row:hover{border-color:#b9d2f5;filter:none}
   .feed-row .fi{min-width:0;flex:1}
@@ -147,8 +166,9 @@
   .sharebar button:hover{background:#e3efff;border-color:#b9d2f5;filter:none}
   .copied{color:var(--green);font-size:13px;font-weight:650}
   /* panels (sell pressure + exit check) */
-  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;
+  .panel{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--indigo);border-radius:16px;
     padding:16px 18px;margin-top:10px;box-shadow:0 5px 16px rgba(15,36,64,.06)}
+  #exit-panel{border-left-color:var(--cyan)}
   .panel h3{margin:0;font-size:15.5px}
   .panel p{margin:8px 0 0;color:var(--muted);font-size:13.5px;line-height:1.55}
   .flow-row{margin-top:12px}
@@ -160,9 +180,49 @@
   .exit-cell{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 13px}
   .exit-cell .k{font-size:11.5px;color:var(--muted);font-weight:650;text-transform:uppercase;letter-spacing:.05em}
   .exit-cell .v{font-size:19px;font-weight:800;margin-top:3px}
-  footer{margin-top:34px;color:var(--muted);font-size:12.5px;line-height:1.65;text-align:center;
-    border-top:1px solid var(--line);padding-top:18px}
-  footer a{color:var(--blue)}
+  footer{margin-top:36px;color:#b9d2f0;font-size:12.5px;line-height:1.65;text-align:center;
+    background:linear-gradient(140deg,#071a33,#0c2c57 58%,#14467e);border-radius:20px;
+    padding:24px 20px;box-shadow:0 14px 30px rgba(7,26,51,.22)}
+  footer a{color:#9fc3ff}
+  /* compare mode */
+  .cmp-toggle{margin-top:12px;background:none;color:var(--blue);box-shadow:none;
+    padding:6px 4px;font-size:13.5px;font-weight:650;border-radius:8px}
+  .cmp-toggle:hover{background:#eef4ff;filter:none}
+  .cmp-box{margin-top:4px;border-top:1px dashed var(--line);padding-top:12px}
+  #compare{background:linear-gradient(165deg,#e8f0fe 0%,#f3f8ff 55%,#e9fbfc 100%);
+    border:1px solid var(--line);border-radius:24px;padding:16px 14px;margin-top:24px;
+    box-shadow:0 10px 26px rgba(15,36,64,.05)}
+  #compare h2{font-size:19px;margin:0 0 4px;letter-spacing:-.01em;position:relative;padding-left:13px}
+  #compare h2::before{content:"";position:absolute;left:0;top:3px;bottom:3px;width:5px;
+    border-radius:3px;background:linear-gradient(180deg,var(--indigo),var(--cyan))}
+  .cmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  .cmp-card{background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:18px 16px;text-align:center;box-shadow:0 8px 20px rgba(15,36,64,.07)}
+  .cmp-card img{width:44px;height:44px;border-radius:50%;background:var(--gray-bg)}
+  .cmp-card .nm{font-size:17px;font-weight:750;margin-top:6px;word-break:break-word}
+  .cmp-card .sym{color:var(--muted);font-weight:600;font-size:13.5px}
+  .cmp-card.err{background:var(--red-bg);border-color:#f3c2c2;color:#7f1d1d;font-size:14px;line-height:1.55}
+  .cmp-ringwrap{position:relative;width:104px;height:104px;margin:10px auto 4px}
+  .cmp-ringnum{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:29px;font-weight:800}
+  .cmp-word{font-weight:800;letter-spacing:.04em;font-size:15px;margin-top:4px}
+  .cmp-word.green{color:var(--green)} .cmp-word.yellow{color:var(--yellow)} .cmp-word.red{color:var(--red)}
+  .cmp-stats{color:var(--muted);font-size:12.5px;margin-top:9px;line-height:1.65}
+  .cmp-rows{display:grid;gap:12px;margin-top:16px}
+  .cmp-rowtitle{font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;
+    letter-spacing:.05em;margin-bottom:6px}
+  .cmp-cells{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .cmp-cell{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:12px 14px;display:flex;gap:10px;align-items:flex-start;box-shadow:0 4px 12px rgba(15,36,64,.05)}
+  .cmp-cell .val{font-weight:750;font-size:14.5px}
+  .cmp-cell p{margin:3px 0 0;color:var(--muted);font-size:12.5px;line-height:1.5}
+  .cmp-cell.win{background:#f2fbf5;box-shadow:inset 0 0 0 2px rgba(22,163,74,.45),0 4px 12px rgba(15,36,64,.05)}
+  .cmp-cell.err{background:var(--red-bg);border-color:#f3c2c2;color:#7f1d1d;
+    font-size:13.5px;line-height:1.55;display:block}
+  .cmp-sym{font-size:11px;font-weight:800;color:var(--indigo);letter-spacing:.04em}
+  .win-tag{display:inline-block;font-size:10.5px;font-weight:800;color:var(--green);
+    background:var(--green-bg);border-radius:999px;padding:2px 8px;margin-left:6px;
+    vertical-align:2px;letter-spacing:.03em}
   @media (max-width:560px){
     .wrap{padding:20px 11px 48px}
     .row{flex-direction:column}
@@ -172,6 +232,11 @@
     h1{font-size:34px}
     .score{font-size:41px}
     .ringwrap,.ring{width:132px;height:132px}
+    #result{padding:2px 10px 14px}
+    #compare{padding:14px 10px}
+    .feed{padding:14px 10px 12px}
+    .cmp-grid{grid-template-columns:1fr}
+    .cmp-cells{grid-template-columns:1fr}
   }
 </style>
 </head>
@@ -210,11 +275,23 @@
         <button id="savekey" type="button">Save</button>
       </div>
     </details>
+    <button class="cmp-toggle" id="cmp-toggle" type="button">⇄ Compare with another token</button>
+    <div class="cmp-box hidden" id="cmp-box">
+      <label for="mint-b">SECOND TOKEN MINT ADDRESS</label>
+      <div class="row">
+        <input type="text" id="mint-b" placeholder="Paste a second mint to compare side by side"
+          autocomplete="off" autocapitalize="off" spellcheck="false">
+      </div>
+      <div class="examples">Compare against:
+        <button type="button" data-mint-b="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263">BONK</button>·
+        <button type="button" class="risky" data-mint-b="2GbXCHGQvYZk2pmpdWVeoHf23PJAAmTLFhvficuWpump">⚠ DOGECOIN2 — a real fresh pump.fun token (high-risk example)</button>
+      </div>
+    </div>
   </div>
 
   <section class="feed" id="feed">
     <div class="feed-head">
-      <h2>Fresh launches</h2>
+      <h2>Launch radar</h2>
       <span class="feed-sub">Newest Solana pools from CoinGecko — the badge is a quick look (liquidity + age only), tap a row for the full check</span>
       <button class="feed-refresh" id="feed-refresh" type="button">Refresh</button>
     </div>
@@ -246,6 +323,7 @@
     <div class="sharebar">
       <button id="copy-link" type="button">Copy report link</button>
       <button id="copy-summary" type="button">Copy summary</button>
+      <button id="share-card" type="button">Download share card</button>
       <span class="copied" id="copied"></span>
     </div>
     <div class="tokencard">
@@ -263,6 +341,11 @@
     <div class="checks" id="checks"></div>
     <div class="panel" id="flow-panel"></div>
     <div class="panel" id="exit-panel"></div>
+  </section>
+
+  <section id="compare" class="hidden">
+    <h2>Side-by-side comparison</h2>
+    <div id="compare-body"></div>
   </section>
 
   <footer>
@@ -502,7 +585,22 @@ function loadFeed() {
     (j.included || []).forEach(function (t) { tokens[t.id] = t.attributes; });
     var list = (j.data || []).slice(0, 10);
     if (!list.length) throw new Error("empty feed");
-    body.innerHTML = '<div class="feed-list">' + list.map(function (p) {
+    /* Trap strip: how many of the newest pools are quick-look risky AND
+       were created within the last hour — the radar's headline number. */
+    var traps = 0;
+    list.forEach(function (p) {
+      var a = p.attributes;
+      var q = quickLook(parseFloat(a.reserve_in_usd || 0), a.pool_created_at);
+      var ageMin = (Date.now() - new Date(a.pool_created_at).getTime()) / 60000;
+      if (q.light === "red" && ageMin <= 60) traps++;
+    });
+    var strip = traps > 0
+      ? '<div class="trap-strip">⚠ <b>' + traps + " of the " + list.length +
+        " newest tokens look like traps</b> — launched in the last hour with tiny liquidity. " +
+        "Run the full check before touching any of them.</div>"
+      : '<div class="trap-strip ok">✓ None of the ' + list.length +
+        " newest tokens tripped the trap filter in the last hour — still run the full check before you swap.</div>";
+    body.innerHTML = strip + '<div class="feed-list">' + list.map(function (p) {
       var a = p.attributes;
       var rel = (p.relationships && p.relationships.base_token && p.relationships.base_token.data) || {};
       var tok = tokens[rel.id] || {};
@@ -514,7 +612,7 @@ function loadFeed() {
       var q = quickLook(reserve, a.pool_created_at);
       var meta = feedAge(a.pool_created_at) + " · Liquidity " + fmtUsd(reserve) +
         (vol > 0 ? " · 24h volume " + fmtUsd(vol) : "");
-      return '<button type="button" class="feed-row" data-mint="' + esc(mint) + '">' +
+      return '<button type="button" class="feed-row tint-' + q.light + '" data-mint="' + esc(mint) + '">' +
         '<span class="fi"><span class="fn">' + esc(name) +
         (sym ? ' <span style="color:var(--muted);font-weight:600">$' + esc(sym) + "</span>" : "") +
         '</span><span class="fm">' + esc(meta) + "</span></span>" +
@@ -524,7 +622,7 @@ function loadFeed() {
       r.addEventListener("click", function () {
         $("mint").value = r.getAttribute("data-mint");
         window.scrollTo({ top: 0, behavior: "smooth" });
-        run();
+        submitSearch();
       });
     });
   }).catch(function () {
@@ -649,18 +747,9 @@ function showError(msg) {
 }
 function hideError() { $("error").classList.add("hidden"); }
 
-function run() {
-  var mint = $("mint").value.trim();
-  hideError();
-  $("result").classList.add("hidden");
-  if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint)) {
-    showError("That doesn't look like a Solana mint address. It should be 32–44 characters of base58 text — copy it from the token page on your DEX or wallet.");
-    setStatus("");
-    return;
-  }
-  $("go").disabled = true;
-  setStatus('<span class="spin"></span>Running preflight check — fetching CoinGecko market data and reading Solana on-chain data…');
-
+/* Fetch everything a report needs for one mint. Rejects with the token
+   request's error (err.status set) so callers can show the right message. */
+function fetchData(mint) {
   var tokenP = gtGet("/networks/solana/tokens/" + mint);
   var poolsP = Promise.all([
     gtGet("/networks/solana/tokens/" + mint + "/pools?page=1").catch(function () { return { data: [] }; }),
@@ -698,26 +787,16 @@ function run() {
     return (top10 / supply) * 100;
   }).catch(function () { return null; });
 
-  tokenP.then(function (tj) {
-    var attr = tj.data.attributes;
+  return tokenP.then(function (tj) {
     return Promise.all([poolsP, mintInfoP, holdersP]).then(function (res) {
-      render(mint, attr, res[0], res[1], res[2]);
+      return { attr: tj.data.attributes, poolsRes: res[0], mintInfo: res[1], holderPct: res[2] };
     });
-  }).catch(function (err) {
-    if (err && err.status === 404) {
-      showError("We couldn't find this token in CoinGecko's data. It may be too new to be indexed, not traded anywhere yet, or the address may be wrong. The safety checks need market data, so we can't score it yet.");
-    } else if (err && err.status === 429) {
-      showError("CoinGecko's free API is rate-limited right now. Wait about a minute and try again — or add your own free CoinGecko demo key in the option above.");
-    } else {
-      showError("Something went wrong while fetching market data. Check your connection and try again.");
-    }
-    setStatus("");
-  }).then(function () {
-    $("go").disabled = false;
   });
 }
 
-function render(mint, attr, poolsRes, mintInfo, holderPct) {
+/* Pure computation: raw data in, full report object out. Used by both the
+   single check and compare mode — scoring lives here and nowhere else. */
+function computeReport(mint, attr, poolsRes, mintInfo, holderPct) {
   var pools = [];
   poolsRes.forEach(function (page) { if (page && page.data) pools = pools.concat(page.data); });
 
@@ -775,6 +854,173 @@ function render(mint, attr, poolsRes, mintInfo, holderPct) {
     ? "Some warning signs found. Read the yellow and red checks below before you swap."
     : "Serious red flags found. Most people should stay away from this token.";
 
+  var imp100 = impactFor(100, totalReserve);
+  var imp1000 = impactFor(1000, totalReserve);
+  var summary = buildSummary({
+    name: attr.name || "This token", sym: attr.symbol || "", score: score, word: word,
+    checks: checks, imp1000: imp1000, sellShare24: sellShare24,
+    mintActive: !!(mintInfo && mintInfo.mintAuthority),
+    freezeActive: !!(mintInfo && mintInfo.freezeAuthority)
+  });
+
+  return {
+    mint: mint, name: attr.name || "Unknown token", sym: attr.symbol || "",
+    image: attr.image_url || "", price: parseFloat(attr.price_usd), fdv: parseFloat(attr.fdv_usd),
+    totalReserve: totalReserve, vol24: vol24, checks: checks,
+    score: score, level: level, word: word, sub: sub, summary: summary,
+    fH1: fH1, fH24: fH24, hasMainPool: !!mainPool,
+    flowTextStr: flowText(fH24, pressurePenalty),
+    imp100: imp100, imp1000: imp1000, exitTextStr: exitText(imp1000),
+    sellShare24: sellShare24,
+    reds: checks.filter(function (c) { return c.light === "red"; })
+      .map(function (c) { return c.title + " — " + c.value; })
+  };
+}
+
+var MINT_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+var compareMode = false;
+
+function errMessage(err) {
+  if (err && err.status === 404) return "CoinGecko doesn't index this token yet — it may be too new, not traded anywhere, or the address may be wrong, so it can't be scored.";
+  if (err && err.status === 429) return "CoinGecko's free API is rate-limited right now. Wait about a minute and try again — or add your own free CoinGecko demo key in the option above.";
+  return "Something went wrong while fetching market data. Check your connection and try again.";
+}
+
+function submitSearch() {
+  if (compareMode) runCompare();
+  else run();
+}
+
+function run() {
+  var mint = $("mint").value.trim();
+  hideError();
+  $("result").classList.add("hidden");
+  $("compare").classList.add("hidden");
+  if (!MINT_RE.test(mint)) {
+    showError("That doesn't look like a Solana mint address. It should be 32–44 characters of base58 text — copy it from the token page on your DEX or wallet.");
+    setStatus("");
+    return;
+  }
+  $("go").disabled = true;
+  setStatus('<span class="spin"></span>Running preflight check — fetching CoinGecko market data and reading Solana on-chain data…');
+
+  fetchData(mint).then(function (d) {
+    paintReport(computeReport(mint, d.attr, d.poolsRes, d.mintInfo, d.holderPct));
+  }).catch(function (err) {
+    if (err && err.status === 404) {
+      showError("We couldn't find this token in CoinGecko's data. It may be too new to be indexed, not traded anywhere yet, or the address may be wrong. The safety checks need market data, so we can't score it yet.");
+    } else {
+      showError(errMessage(err));
+    }
+    setStatus("");
+  }).then(function () {
+    $("go").disabled = false;
+  });
+}
+
+/* ---------- compare mode ---------- */
+var LEVEL_COLORS = { green: "#16a34a", yellow: "#d97706", red: "#dc2626" };
+function ringSvg(score, level) {
+  var c = 2 * Math.PI * 44;
+  var off = c * (1 - score / 100);
+  return '<svg width="104" height="104" viewBox="0 0 104 104" style="transform:rotate(-90deg)" aria-hidden="true">' +
+    '<circle cx="52" cy="52" r="44" fill="none" stroke="rgba(15,36,64,.09)" stroke-width="9"></circle>' +
+    '<circle cx="52" cy="52" r="44" fill="none" stroke="' + LEVEL_COLORS[level] + '" stroke-width="9" ' +
+    'stroke-linecap="round" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"></circle></svg>';
+}
+function cmpHead(side) {
+  if (!side.ok) {
+    return '<div class="cmp-card err"><b>Couldn\'t load this token</b><br>' + esc(errMessage(side.err)) +
+      '<div style="margin-top:8px;font-family:ui-monospace,Menlo,monospace;font-size:11px;word-break:break-all">' +
+      esc(side.mint) + "</div></div>";
+  }
+  var r = side.rep;
+  return '<div class="cmp-card">' +
+    (r.image ? '<img src="' + esc(r.image) + '" alt="" onerror="this.style.visibility=\'hidden\'">' : "") +
+    '<div class="nm">' + esc(r.name) + '</div>' +
+    '<div class="sym">' + (r.sym ? "$" + esc(r.sym) : "") + "</div>" +
+    '<div class="cmp-ringwrap">' + ringSvg(r.score, r.level) +
+    '<div class="cmp-ringnum">' + r.score + "</div></div>" +
+    '<div class="cmp-word ' + r.level + '">' + r.word + "</div>" +
+    '<div class="cmp-stats">Price ' + fmtPrice(r.price) + " · Liquidity " + fmtUsd(r.totalReserve) +
+    "<br>FDV " + (r.fdv ? fmtUsd(r.fdv) : "–") +
+    " · Sell $1,000 impact " + fmtImpact(r.imp1000) +
+    "<br>24h sells " + (r.sellShare24 === null ? "–" : Math.round(r.sellShare24 * 100) + "% of trades") +
+    "</div></div>";
+}
+function cmpCell(side, i, win) {
+  if (!side.ok) return '<div class="cmp-cell err">Couldn\'t load this token — see the card above.</div>';
+  var c = side.rep.checks[i];
+  return '<div class="cmp-cell' + (win ? " win" : "") + '"><div class="dot ' + c.light + '"></div><div>' +
+    '<div><span class="cmp-sym">' + esc(side.rep.sym || "TOKEN") + '</span> ' +
+    '<span class="val">' + esc(c.value) + "</span>" +
+    (win ? '<span class="win-tag">▲ BETTER</span>' : "") + "</div>" +
+    "<p>" + esc(c.text) + "</p></div></div>";
+}
+function paintCompare(sa, sb) {
+  var html = '<div class="cmp-grid">' + cmpHead(sa) + cmpHead(sb) + "</div>";
+  var ref = sa.ok ? sa.rep : sb.ok ? sb.rep : null;
+  if (ref) {
+    html += '<div class="cmp-rows">';
+    for (var i = 0; i < ref.checks.length; i++) {
+      var pa = sa.ok ? sa.rep.checks[i].points : null;
+      var pb = sb.ok ? sb.rep.checks[i].points : null;
+      var winA = pa !== null && pb !== null && pa > pb;
+      var winB = pa !== null && pb !== null && pb > pa;
+      html += '<div class="cmp-row"><div class="cmp-rowtitle">' + esc(ref.checks[i].title) + "</div>" +
+        '<div class="cmp-cells">' + cmpCell(sa, i, winA) + cmpCell(sb, i, winB) + "</div></div>";
+    }
+    html += "</div>";
+  }
+  $("compare-body").innerHTML = html;
+  $("compare").classList.remove("hidden");
+  $("compare").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function runCompare() {
+  var a = $("mint").value.trim();
+  var b = $("mint-b").value.trim();
+  hideError();
+  $("result").classList.add("hidden");
+  $("compare").classList.add("hidden");
+  if (!MINT_RE.test(a)) {
+    showError("The first address doesn't look like a Solana mint address. It should be 32–44 characters of base58 text.");
+    setStatus("");
+    return;
+  }
+  if (!MINT_RE.test(b)) {
+    showError("Add a second token mint address in the compare box — or tap one of the examples under it — then run the comparison.");
+    setStatus("");
+    return;
+  }
+  $("go").disabled = true;
+  setStatus('<span class="spin"></span>Comparing both tokens — fetching CoinGecko market data and reading Solana on-chain data…');
+  function settle(m) {
+    return fetchData(m).then(function (d) {
+      return { ok: true, rep: computeReport(m, d.attr, d.poolsRes, d.mintInfo, d.holderPct) };
+    }, function (err) {
+      return { ok: false, mint: m, err: err };
+    });
+  }
+  Promise.all([settle(a), settle(b)]).then(function (sides) {
+    paintCompare(sides[0], sides[1]);
+    setStatus("");
+    $("go").disabled = false;
+  });
+}
+function setCompareMode(on) {
+  compareMode = on;
+  $("cmp-box").classList.toggle("hidden", !on);
+  $("cmp-toggle").textContent = on ? "⇄ Hide compare" : "⇄ Compare with another token";
+  $("go").textContent = on ? "Compare both tokens" : "Run preflight check";
+  if (!on) $("compare").classList.add("hidden");
+}
+
+function paintReport(rep) {
+  var mint = rep.mint;
+  var attr = { image_url: rep.image, name: rep.name, symbol: rep.sym, price_usd: rep.price, fdv_usd: rep.fdv };
+  var checks = rep.checks, score = rep.score, level = rep.level, word = rep.word, sub = rep.sub;
+  var vol24 = rep.vol24;
+
   $("t-logo").style.visibility = "visible";
   $("t-logo").src = attr.image_url || "";
   $("t-name").textContent = attr.name || "Unknown token";
@@ -795,52 +1041,176 @@ function render(mint, attr, poolsRes, mintInfo, holderPct) {
   $("verdict-sub").textContent = sub;
 
   $("checks").innerHTML = checks.map(function (c) {
-    return '<div class="check"><div class="dot ' + c.light + '"></div><div>' +
+    return '<div class="check lc-' + c.light + '"><div class="dot ' + c.light + '"></div><div>' +
       "<h3>" + esc(c.title) + ' — <span class="val">' + esc(c.value) + "</span></h3>" +
       "<p>" + esc(c.text) + "</p></div></div>";
   }).join("");
 
   /* Exit check + summary + share state */
-  var imp100 = impactFor(100, totalReserve);
-  var imp1000 = impactFor(1000, totalReserve);
-  $("summary-text").textContent = buildSummary({
-    name: attr.name || "This token", sym: attr.symbol || "", score: score, word: word,
-    checks: checks, imp1000: imp1000, sellShare24: sellShare24,
-    mintActive: !!(mintInfo && mintInfo.mintAuthority),
-    freezeActive: !!(mintInfo && mintInfo.freezeAuthority)
-  });
-  if (mainPool) {
+  $("summary-text").textContent = rep.summary;
+  if (rep.hasMainPool) {
     $("flow-panel").innerHTML = "<h3>Sell pressure — main pool</h3>" +
-      flowRow("Last hour", fH1) + flowRow("Last 24 hours", fH24) +
-      "<p>" + esc(flowText(fH24, pressurePenalty)) + "</p>";
+      flowRow("Last hour", rep.fH1) + flowRow("Last 24 hours", rep.fH24) +
+      "<p>" + esc(rep.flowTextStr) + "</p>";
   } else {
     $("flow-panel").innerHTML = "<h3>Sell pressure — main pool</h3>" +
       "<p>No pool data was found for this token, so there is no trading flow to measure.</p>";
   }
   $("exit-panel").innerHTML = "<h3>Exit check — what if you need to sell?</h3>" +
     '<div class="exit-grid">' +
-    '<div class="exit-cell"><div class="k">Sell $100 now</div><div class="v">' + fmtImpact(imp100) + '</div><div class="k">estimated price impact</div></div>' +
-    '<div class="exit-cell"><div class="k">Sell $1,000 now</div><div class="v">' + fmtImpact(imp1000) + '</div><div class="k">estimated price impact</div></div>' +
-    "</div><p>" + esc(exitText(imp1000)) +
+    '<div class="exit-cell"><div class="k">Sell $100 now</div><div class="v">' + fmtImpact(rep.imp100) + '</div><div class="k">estimated price impact</div></div>' +
+    '<div class="exit-cell"><div class="k">Sell $1,000 now</div><div class="v">' + fmtImpact(rep.imp1000) + '</div><div class="k">estimated price impact</div></div>' +
+    "</div><p>" + esc(rep.exitTextStr) +
     " Estimate from total liquidity using a constant-product model — not a quote; real impact depends on the pool and routing.</p>";
   lastReport = {
-    mint: mint, name: attr.name || "Unknown token", sym: attr.symbol || "",
-    score: score, word: word,
-    reds: checks.filter(function (c) { return c.light === "red"; })
-      .map(function (c) { return c.title + " — " + c.value; })
+    mint: rep.mint, name: rep.name, sym: rep.sym,
+    score: rep.score, word: rep.word, level: rep.level, reds: rep.reds
   };
-  try { history.replaceState(null, "", "?mint=" + mint); } catch (e) {}
+  try { history.replaceState(null, "", "?mint=" + rep.mint); } catch (e) {}
 
   setStatus("");
   $("result").classList.remove("hidden");
   $("result").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-$("go").addEventListener("click", run);
-$("mint").addEventListener("keydown", function (e) { if (e.key === "Enter") run(); });
-document.querySelectorAll(".examples button").forEach(function (b) {
-  b.addEventListener("click", function () { $("mint").value = b.getAttribute("data-mint"); run(); });
+/* ---------- share card (canvas PNG) ---------- */
+function rr(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function fitText(ctx, text, maxW) {
+  if (ctx.measureText(text).width <= maxW) return text;
+  var t = text;
+  while (t.length > 4 && ctx.measureText(t + "…").width > maxW) t = t.slice(0, -1);
+  return t + "…";
+}
+function drawShareCard() {
+  if (!lastReport) return;
+  var rep = lastReport;
+  var W = 1200, H = 630;
+  var cv = document.createElement("canvas");
+  cv.width = W; cv.height = H;
+  var ctx = cv.getContext("2d");
+  /* navy gradient background + brand glows */
+  var g = ctx.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, "#071a33"); g.addColorStop(0.52, "#0c2c57"); g.addColorStop(1, "#155e9c");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  var glow1 = ctx.createRadialGradient(1090, 30, 10, 1090, 30, 380);
+  glow1.addColorStop(0, "rgba(6,182,212,.38)"); glow1.addColorStop(1, "rgba(6,182,212,0)");
+  ctx.fillStyle = glow1; ctx.fillRect(0, 0, W, H);
+  var glow2 = ctx.createRadialGradient(40, 620, 10, 40, 620, 360);
+  glow2.addColorStop(0, "rgba(79,70,229,.38)"); glow2.addColorStop(1, "rgba(79,70,229,0)");
+  ctx.fillStyle = glow2; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = "rgba(255,255,255,.16)"; ctx.lineWidth = 2;
+  rr(ctx, 22, 22, W - 44, H - 44, 28); ctx.stroke();
+  /* logo mark */
+  var mg = ctx.createLinearGradient(64, 54, 156, 146);
+  mg.addColorStop(0, "#4f46e5"); mg.addColorStop(1, "#06b6d4");
+  ctx.fillStyle = mg; rr(ctx, 64, 54, 92, 92, 22); ctx.fill();
+  ctx.save();
+  ctx.translate(64, 54); ctx.scale(92 / 48, 92 / 48);
+  ctx.fillStyle = "#ffffff";
+  ctx.fill(new Path2D("M24 5.5 38.5 10.6v10.2c0 9.3-6 17-14.5 20.7C15.5 37.8 9.5 30.1 9.5 20.8V10.6L24 5.5z"));
+  ctx.strokeStyle = "#4f46e5"; ctx.lineWidth = 3.6; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.beginPath(); ctx.moveTo(17.2, 24.2); ctx.lineTo(22, 29); ctx.lineTo(31.2, 18.4); ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "800 42px system-ui, sans-serif";
+  ctx.fillText("Preflight", 176, 100);
+  ctx.fillStyle = "#a9c2e4";
+  ctx.font = "500 23px system-ui, sans-serif";
+  ctx.fillText("Check the token before you swap.", 176, 134);
+  /* token identity */
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "800 66px system-ui, sans-serif";
+  var title = rep.name + (rep.sym ? "  $" + rep.sym : "");
+  ctx.fillText(fitText(ctx, title, 700), 64, 262);
+  ctx.fillStyle = "#a9c2e4";
+  ctx.font = "400 22px ui-monospace, Menlo, monospace";
+  ctx.fillText(fitText(ctx, rep.mint, 700), 64, 300);
+  /* verdict */
+  var color = LEVEL_COLORS[rep.level] || "#ffffff";
+  ctx.fillStyle = color;
+  ctx.font = "800 44px system-ui, sans-serif";
+  ctx.fillText(rep.word, 64, 372);
+  /* red flags */
+  ctx.font = "700 21px system-ui, sans-serif";
+  ctx.fillStyle = "#8fb0dd";
+  ctx.fillText("RED FLAGS", 64, 428);
+  ctx.font = "500 29px system-ui, sans-serif";
+  if (rep.reds && rep.reds.length) {
+    ctx.fillStyle = "#fecaca";
+    rep.reds.slice(0, 2).forEach(function (f, i) {
+      ctx.fillText(fitText(ctx, "• " + f, 700), 64, 470 + i * 42);
+    });
+    if (rep.reds.length > 2) {
+      ctx.fillStyle = "#fca5a5";
+      ctx.font = "500 24px system-ui, sans-serif";
+      ctx.fillText("+ " + (rep.reds.length - 2) + " more in the full report", 64, 470 + 2 * 42);
+    }
+  } else {
+    ctx.fillStyle = "#bbf7d0";
+    ctx.fillText("✓ No red flags found in the six checks", 64, 470);
+  }
+  /* score ring */
+  var cx = 985, cy = 330, r = 118;
+  ctx.lineWidth = 24;
+  ctx.strokeStyle = "rgba(255,255,255,.16)";
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = color; ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (rep.score / 100));
+  ctx.stroke();
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "800 104px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(String(rep.score), cx, cy + 22);
+  ctx.fillStyle = "#a9c2e4";
+  ctx.font = "600 24px system-ui, sans-serif";
+  ctx.fillText("out of 100", cx, cy + 62);
+  ctx.textAlign = "left";
+  /* footer */
+  ctx.fillStyle = "#d7e7ff";
+  ctx.font = "700 26px system-ui, sans-serif";
+  ctx.fillText("richat1801.github.io/tokencheck", 64, 566);
+  ctx.fillStyle = "#a9c2e4";
+  ctx.font = "400 22px system-ui, sans-serif";
+  ctx.fillText("Data by CoinGecko · Not financial advice", 64, 596);
+  /* download */
+  var name = "preflight-" + (rep.sym ? rep.sym.toLowerCase().replace(/[^a-z0-9]+/g, "-") : "token") + "-report.png";
+  if (cv.toBlob) {
+    cv.toBlob(function (blob) {
+      if (!blob) return;
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      flashCopied("Share card downloaded ✓");
+    }, "image/png");
+  }
+}
+
+$("go").addEventListener("click", submitSearch);
+$("mint").addEventListener("keydown", function (e) { if (e.key === "Enter") submitSearch(); });
+$("mint-b").addEventListener("keydown", function (e) { if (e.key === "Enter") submitSearch(); });
+document.querySelectorAll(".examples button[data-mint]").forEach(function (b) {
+  b.addEventListener("click", function () { $("mint").value = b.getAttribute("data-mint"); submitSearch(); });
 });
+document.querySelectorAll("[data-mint-b]").forEach(function (b) {
+  b.addEventListener("click", function () {
+    $("mint-b").value = b.getAttribute("data-mint-b");
+    if (!compareMode) setCompareMode(true);
+    submitSearch();
+  });
+});
+$("cmp-toggle").addEventListener("click", function () { setCompareMode(!compareMode); });
 try {
   var savedKey = localStorage.getItem("tc_cg_key");
   if (savedKey) $("apikey").value = savedKey;
@@ -857,6 +1227,7 @@ $("copy-summary").addEventListener("click", function () {
   if (!lastReport) return;
   copyText(summaryText()).then(function () { flashCopied("Summary copied ✓"); });
 });
+$("share-card").addEventListener("click", drawShareCard);
 $("feed-refresh").addEventListener("click", loadFeed);
 loadFeed();
 /* Shareable reports: opening the page with ?mint=<address> runs the check. */
@@ -864,7 +1235,7 @@ try {
   var qm = new URLSearchParams(window.location.search).get("mint");
   if (qm && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(qm.trim())) {
     $("mint").value = qm.trim();
-    run();
+    submitSearch();
   }
 } catch (e) {}
 </script>
