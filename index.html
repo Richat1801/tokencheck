@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Preflight — Check the token before you swap</title>
-<meta name="description" content="Preflight is a free pre-swap safety check for Solana tokens: liquidity, pool age, mint & freeze authority, holder concentration and market activity. Data by CoinGecko (GeckoTerminal).">
+<meta name="description" content="Preflight is a free pre-swap safety check for Solana tokens: liquidity, pool age, mint & freeze authority, holder concentration, liquidity spread and market activity. Data by CoinGecko (GeckoTerminal).">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%234f46e5'/%3E%3Cstop offset='1' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='48' height='48' rx='11' fill='url(%23g)'/%3E%3Cpath d='M24 8.5l11.5 4v8.1c0 7.4-4.8 13.5-11.5 16.4C17.3 34.1 12.5 28 12.5 20.6v-8.1L24 8.5z' fill='white'/%3E%3Cpath d='M18 24.4l4.2 4.2 8-9.2' stroke='%234f46e5' stroke-width='3.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
   :root{
@@ -138,6 +138,8 @@
   .feed-row.tint-yellow{background:#fdfaf0;border-left:5px solid var(--yellow)}
   .feed-row.tint-green{background:#f2faf4;border-left:5px solid var(--green)}
   .feed-sub{color:var(--muted);font-size:12.5px}
+  .feed-stamp{margin-left:auto;font-size:12px;color:var(--muted);font-weight:600}
+  .feed-stamp + .feed-refresh{margin-left:0}
   .feed-refresh{margin-left:auto;background:#f2f7ff;color:var(--blue);padding:6px 14px;
     font-size:13px;font-weight:650;border:1px solid var(--line);border-radius:999px;box-shadow:none}
   .feed-refresh:hover{background:#e3efff;border-color:#b9d2f5;filter:none}
@@ -296,6 +298,7 @@
     <div class="feed-head">
       <h2>Launch radar</h2>
       <span class="feed-sub">Newest Solana pools from CoinGecko — the badge is a quick look (liquidity + age only), tap a row for the full check</span>
+      <span class="feed-stamp" id="feed-stamp"></span>
       <button class="feed-refresh" id="feed-refresh" type="button">Refresh</button>
     </div>
     <div id="feed-body"><div class="feed-note">Loading the newest pools…</div></div>
@@ -587,6 +590,24 @@ function checkFreezeAuthority(auth) {
   return { light: "red", title: "Freeze authority", value: "Still active",
     text: "A freeze authority exists. The issuer can freeze token accounts — in the worst case, your tokens could be locked so you cannot sell.", points: 0, weight: w };
 }
+function checkSpread(mainReserve, totalReserve, poolCount) {
+  var w = 10, p, light;
+  if (!totalReserve || mainReserve < 0 || poolCount === 0) {
+    return { light: "gray", title: "Liquidity spread", value: "Unknown",
+      text: "No pool data was available, so this check was skipped.", points: null, weight: w };
+  }
+  var share = (mainReserve / totalReserve) * 100;
+  if (share <= 80) { p = 10; light = "green"; }
+  else if (share <= 95) { p = 6; light = "yellow"; }
+  else if (totalReserve >= 100000) { p = 3; light = "yellow"; }
+  else { p = 0; light = "red"; }
+  var text = light === "green"
+    ? "Liquidity is spread across " + poolCount + " pools — the biggest holds " + share.toFixed(0) + "% of it. If one pool dries up, there are other places to trade."
+    : light === "yellow"
+    ? "One pool holds " + share.toFixed(0) + "% of all liquidity. That pool is effectively the whole market — if its liquidity is pulled, selling becomes very hard."
+    : "One pool holds " + share.toFixed(0) + "% of a small liquidity total. That pool is the whole market: pull it, and there is nowhere left to sell.";
+  return { light: light, title: "Liquidity spread", value: "Top pool holds " + share.toFixed(0) + "%", text: text, points: p, weight: w };
+}
 function checkHolders(pct) {
   var w = 15, p, light;
   if (pct === null) return { light: "gray", title: "Holder concentration", value: "Unavailable",
@@ -631,9 +652,17 @@ function feedAge(createdAt) {
   if (mins < 60 * 24) return Math.round(mins / 60) + " h old";
   return fmtAge(mins / 1440) + " old";
 }
-function loadFeed() {
+var feedUpdatedAt = 0;
+function feedStampText() {
+  if (!feedUpdatedAt) return "";
+  var s = Math.round((Date.now() - feedUpdatedAt) / 1000);
+  if (s < 45) return "Updated just now · auto-refreshes every 2 min";
+  return "Updated " + Math.max(1, Math.round(s / 60)) + " min ago · auto-refreshes every 2 min";
+}
+function paintFeedStamp() { var el = $("feed-stamp"); if (el) el.textContent = feedStampText(); }
+function loadFeed(soft) {
   var body = $("feed-body");
-  body.innerHTML = '<div class="feed-note">Loading the newest pools…</div>';
+  if (!soft) body.innerHTML = '<div class="feed-note">Loading the newest pools…</div>';
   gtGet("/networks/solana/new_pools?page=1&include=base_token").then(function (j) {
     var tokens = {};
     (j.included || []).forEach(function (t) { tokens[t.id] = t.attributes; });
@@ -679,7 +708,10 @@ function loadFeed() {
         submitSearch();
       });
     });
+    feedUpdatedAt = Date.now();
+    paintFeedStamp();
   }).catch(function () {
+    if (soft && feedUpdatedAt) { paintFeedStamp(); return; }
     body.innerHTML = '<div class="feed-note">The fresh-launch feed is unavailable right now ' +
       "(CoinGecko rate limit or a network hiccup). The checker above still works — try Refresh in a minute.</div>";
   });
@@ -775,7 +807,7 @@ function buildSummary(d) {
   var yels = d.checks.filter(function (c) { return c.light === "yellow"; });
   if (reds.length) s.push("The main red flags: " + reds.map(label).join(", ") + ".");
   else if (yels.length) s.push("Nothing is outright red, but watch " + yels.map(label).join(", ") + ".");
-  else s.push("None of the six checks raised a serious warning.");
+  else s.push("None of the seven checks raised a serious warning.");
   if (d.mintActive || d.freezeActive) {
     s.push("Because the issuer still holds " +
       (d.mintActive && d.freezeActive ? "mint and freeze authority" : d.mintActive ? "the mint authority" : "the freeze authority") +
@@ -884,6 +916,7 @@ function computeReport(mint, attr, poolsRes, mintInfo, holderPct) {
 
   var checks = [
     checkLiquidity(totalReserve, pools.length),
+    checkSpread(mainReserve, totalReserve, pools.length),
     checkPoolAge(oldestDays, oldestStr),
     checkMintAuthority(mintInfo ? mintInfo.mintAuthority : undefined),
     checkFreezeAuthority(mintInfo ? mintInfo.freezeAuthority : undefined),
@@ -912,7 +945,7 @@ function computeReport(mint, attr, poolsRes, mintInfo, holderPct) {
   if (totalReserve < 1000) score = Math.min(score, 44);
 
   var level = score >= 75 ? "green" : score >= 45 ? "yellow" : "red";
-  var word = score >= 75 ? "RELATIVELY SAFE" : score >= 45 ? "CAUTION" : "HIGH RISK";
+  var word = score >= 75 ? "CLEARED FOR TAKEOFF" : score >= 45 ? "CHECK THE FLAGS" : "DON'T BOARD";
   var sub = score >= 75
     ? "No major red flags found in the checks below. Still not a guarantee — trade responsibly."
     : score >= 45
@@ -1226,7 +1259,7 @@ function drawShareCard() {
     }
   } else {
     ctx.fillStyle = "#bbf7d0";
-    ctx.fillText("✓ No red flags found in the six checks", 64, 470);
+    ctx.fillText("✓ No red flags found in the seven checks", 64, 470);
   }
   /* score ring */
   var cx = 985, cy = 330, r = 118;
@@ -1300,8 +1333,10 @@ $("copy-summary").addEventListener("click", function () {
   copyText(summaryText()).then(function () { flashCopied("Summary copied ✓"); });
 });
 $("share-card").addEventListener("click", drawShareCard);
-$("feed-refresh").addEventListener("click", loadFeed);
-loadFeed();
+$("feed-refresh").addEventListener("click", function () { loadFeed(false); });
+loadFeed(false);
+setInterval(function () { loadFeed(true); }, 120000);
+setInterval(paintFeedStamp, 20000);
 /* Shareable reports: opening the page with ?mint=<address> runs the check. */
 try {
   var qm = new URLSearchParams(window.location.search).get("mint");

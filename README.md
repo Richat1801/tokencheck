@@ -3,8 +3,8 @@
 Preflight is a free, single-page web app that gives any Solana token a
 plain-language safety report **before** you swap into it — the same idea as a
 pilot's pre-flight checks before takeoff. Paste a token mint address and
-Preflight runs six checks and turns them into a 0–100 score with a
-simple verdict: **RELATIVELY SAFE**, **CAUTION**, or **HIGH RISK**.
+Preflight runs seven checks and turns them into a 0–100 score with a
+simple verdict: **CLEARED FOR TAKEOFF**, **CHECK THE FLAGS**, or **DON'T BOARD**.
 
 Built for the CoinGecko "Long Tail" hackathon (Superteam Earn, Consumer track).
 The idea comes from real behaviour: everyday traders on Solana lose money to
@@ -30,7 +30,7 @@ page anyone can understand.
 - **Compare mode** — a "Compare with another token" toggle adds a second
   mint box (with its own one-tap examples). Both tokens run through the
   exact same check pipeline and render side by side: score rings, verdicts,
-  and the six checks aligned row by row, with the stronger side of each row
+  and the seven checks aligned row by row, with the stronger side of each row
   subtly highlighted ("▲ BETTER"). On phones the two cards stack. If one
   token fails to load, its side shows the error and the other side still
   renders in full.
@@ -55,11 +55,12 @@ page anyone can understand.
 - **Exit check** — an estimate of what it would cost to get out: the price
   impact of selling $100 and $1,000, computed from total liquidity.
 
-## The six checks
+## The seven checks
 
 | Check | What it looks at | Green | Red |
 |---|---|---|---|
 | **Liquidity** | Total USD reserves across the token's top pools (GeckoTerminal) | ≥ $250K | < $1K |
+| **Liquidity spread** | Share of liquidity in the single biggest pool | ≤ 80% in top pool | > 95% of a small total |
 | **Pool age** | Age of the oldest pool | ≥ 90 days | < 1 day |
 | **Mint authority** | Solana mint account: can the issuer print more tokens? | Revoked (null) | Still active |
 | **Freeze authority** | Solana mint account: can the issuer freeze wallets? | None (null) | Still active |
@@ -72,14 +73,15 @@ explanation written for non-technical users.
 ## Scoring
 
 Each check carries a weight (liquidity 25, mint authority 20, pool age 15,
-freeze authority 15, holder concentration 15, market activity 10). The score
+freeze authority 15, holder concentration 15, liquidity spread 10, market
+activity 10). The score
 is the weighted percentage of points earned. Two hard caps apply: if the mint
 or freeze authority is still active, the score is capped at 74 — a token whose
 issuer can print or freeze can never be labelled "relatively safe" — and if
 total liquidity is under $1,000, the score is capped at 44, because with that
 little liquidity there is effectively no exit.
 
-Verdicts: **75–100 RELATIVELY SAFE · 45–74 CAUTION · 0–44 HIGH RISK**.
+Verdicts: **75–100 CLEARED FOR TAKEOFF · 45–74 CHECK THE FLAGS · 0–44 DON'T BOARD**.
 If a check cannot be loaded (for example the public Solana RPC rate-limits
 the holder lookup), it is shown as "unavailable" and excluded from the score
 rather than silently treated as safe.
@@ -121,7 +123,7 @@ no server, no tracking, nothing is uploaded.
     buy/sell counts of the token's largest pool, already included in the
     pools response — no extra calls.
   - GeckoTerminal is CoinGecko's on-chain data product; it is the market-data
-    source for four of the six checks.
+    source for four of the seven checks.
   - The public API is keyless, but its free tier rate-limits per IP
     (HTTP 429, ~30 calls/min — and the quota is shared with everyone
     behind the same carrier/NAT address, while one full check needs
@@ -162,7 +164,7 @@ So the holder check rotates through its own list (OnFinality first, then
 the two Foundation endpoints), retries the whole list once after a short
 backoff, and only then degrades to an honest "Unavailable" (excluded from
 the score). No API key is required anywhere. This remains the most fragile
-of the six checks: on a network whose IP is rate-limited by every provider
+of the seven checks: on a network whose IP is rate-limited by every provider
 at that moment, the row can still show Unavailable — the app says so
 instead of guessing a number.
 
